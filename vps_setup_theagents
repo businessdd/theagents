@@ -1,0 +1,7 @@
+CREATE DATABASE theagents;
+CREATE USER theagents_user WITH PASSWORD '***REMOVED***';
+ALTER ROLE theagents_user SET client_encoding TO 'utf8';
+ALTER ROLE theagents_user SET default_transaction_isolation TO 'read committed';
+ALTER ROLE theagents_user SET timezone TO 'UTC';
+GRANT ALL PRIVILEGES ON DATABASE theagents TO theagents_user;
+\q

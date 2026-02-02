@@ -1,0 +1,243 @@
+
+
+6.2 FastAPI (Uvicorn)
+
+File: /etc/systemd/system/1v1code-fastapi.service
+
+[Unit]
+Description=1v1Code FastAPI (Uvicorn)
+After=network.target piston.service
+
+[Service]
+User=ubuntu
+Group=www-data
+UMask=007
+WorkingDirectory=/var/www/1v1code.com/1v1/environmentapp
+EnvironmentFile=/var/www/1v1code.com/1v1/.env
+ExecStart=/opt/venvs/1v1code/bin/uvicorn \
+  environmentapp.main:app --host 127.0.0.1 --port 8001 --lifespan on
+Restart=always
+RestartSec=5
+
+
+[Install]
+WantedBy=multi-user.target
+
+
+------------------------
+
+8a. Django-Q Cluster Service
+
+To run your manage.py qcluster automatically under systemd, create:
+
+File: /etc/systemd/system/1v1code-qcluster.service
+
+[Unit]
+Description=1v1Code Django-Q Cluster Workers
+After=network.target redis.service piston.service
+
+[Service]
+User=ubuntu
+Group=www-data
+UMask=007
+WorkingDirectory=/var/www/1v1code.com/1v1
+EnvironmentFile=/var/www/1v1code.com/1v1/.env
+ExecStart=/opt/venvs/1v1code/bin/python manage.py qcluster
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+--------------
+
+sudo tee /etc/systemd/system/1v1code-gunicorn.service << 'EOF'
+[Unit]
+Description=1v1Code Django via Gunicorn+UvicornWorker
+After=network.target redis.service piston.service
+
+[Service]
+User=ubuntu
+Group=www-data
+UMask=007
+WorkingDirectory=/var/www/1v1code.com/1v1
+EnvironmentFile=/var/www/1v1code.com/1v1/.env
+# Remove stale socket, then bind
+ExecStartPre=/bin/rm -f /var/www/1v1code.com/1v1/gunicorn.sock
+ExecStart=/opt/venvs/1v1code/bin/gunicorn \
+  codeproject.asgi:application \
+  -k uvicorn.workers.UvicornWorker \
+  -w 4 \
+  --bind unix:/var/www/1v1code.com/1v1/gunicorn.sock
+ExecStartPost=/bin/chmod 660 /var/www/1v1code.com/1v1/gunicorn.sock
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+----------
+
+
+sudo chown -R ubuntu:www-data /var/www/1v1code.com/1v1/static /var/www/1v1code.com/1v1/media
+sudo chmod -R 775 /var/www/1v1code.com/1v1/static /var/www/1v1code.com/1v1/media
+
+------------------
+
+
+8. Nginx with Unix Socket & FastAPI
+
+Site file: /etc/nginx/sites-available/1v1code.com
+
+
+sudo tee /etc/nginx/sites-available/1v1code.com << 'EOF'
+upstream django_unix {
+    server unix:/var/www/1v1code.com/1v1/gunicorn.sock;
+}
+upstream fastapi {
+    server 127.0.0.1:8001;
+}
+
+server {
+    listen 80;
+    server_name 1v1code.com www.1v1code.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name 1v1code.com www.1v1code.com;
+    ssl_certificate     /etc/letsencrypt/live/1v1code.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/1v1code.com/privkey.pem;
+
+    location /static/ {
+        alias /var/www/1v1code.com/1v1/static;
+    }
+    location /media/ {
+        alias /var/www/1v1code.com/1v1/media;
+    }
+
+    location / {
+        proxy_pass http://django_unix;
+        include proxy_params;
+    }
+    location /ws/ {
+        proxy_pass http://django_unix;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        include proxy_params;
+    }
+    location /api/ {
+        proxy_pass http://fastapi;
+        include proxy_params;
+    }
+}
+EOF
+
+----
+
+sudo systemctl enable --now \
+  redis-server.service \
+  1v1code-gunicorn.service \
+  1v1code-fastapi.service \
+  1v1code-qcluster.service
+
+
+
+
+-----------
+
+ns1.dns-parking.com
+ns2.dns-parking.com
+
+------
+
+sudo certbot certonly --webroot \
+  -w /var/www/1v1code.com/1v1/staticfiles \
+  -d 1v1code.com \
+  -d www.1v1code.com \
+  --agree-tos \
+  --email business.1v1code@gmail.com
+
+
+--------
+sudo systemctl daemon-reload
+
+sudo systemctl restart 1v1code-gunicorn 1v1code-fastapi 1v1code-qcluster nginx
+sudo systemctl status 1v1code-gunicorn 1v1code-fastapi 1v1code-qcluster nginx
+sudo systemctl restart 1v1code-gunicorn 1v1code-fastapi 1v1code-qcluster redis-server nginx
+sudo systemctl reload nginx
+sudo systemctl status nginx
+
+source /opt/venvs/1v1code/bin/activate
+
+sudo nano /etc/systemd/system/1v1code-gunicorn.service
+sudo nano /etc/systemd/system/1v1code-fastapi.service
+sudo nano /etc/systemd/system/1v1code-qcluster.service
+sudo nano /etc/nginx/sites-available/1v1code.com
+sudo nano /etc/nginx/sites-enabled/1v1code.com
+cat /etc/nginx/sites-enabled/1v1code.com
+cat /etc/nginx/sites-enabled/1v1code.com
+
+cat /etc/systemd/system/1v1code-gunicorn.service
+cat /etc/systemd/system/1v1code-fastapi.service
+cat /etc/systemd/system/1v1code-qcluster.service
+cat /etc/nginx/sites-available/1v1code.com
+
+logs check
+
+sudo journalctl -fu 1v1code-gunicorn
+
+sudo ln -sfn /etc/nginx/sites-available/1v1code.com /etc/nginx/sites-enabled/1v1code.com
+
+
+--------------------
+profile upload permissions
+
+chown -R www-data:www-data /var/www/1v1code.com/1v1/media/profile_images
+
+
+chmod -R 775 /var/www/1v1code.com/1v1/media/profile_images
+
+
+
+
+
+
+---**********************************
+
+[Unit]
+Description=1v1Code Django via Gunicorn+UvicornWorker
+After=network.target redis.service piston.service
+
+[Service]
+User=ubuntu
+Group=www-data
+UMask=007
+WorkingDirectory=/var/www/1v1code.com/1v1
+EnvironmentFile=/var/www/1v1code.com/1v1/.env
+
+# Clean old socket
+ExecStartPre=/usr/bin/bash -c 'rm -f /var/www/1v1code.com/1v1/gunicorn.sock || true'
+
+
+# Start Gunicorn
+ExecStart=/opt/venvs/1v1code/bin/gunicorn \
+  codeproject.asgi:application \
+  -k uvicorn.workers.UvicornWorker \
+  -w 4 \
+  --bind unix:/var/www/1v1code.com/1v1/gunicorn.sock \
+  --umask 007
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+
+ok got it will work on this now we move to our first work or high priority work we have is right now when two players selects the match like 100 goes to matchmaking view, here they wait and are matched with players Both players' data is fetche:d username, ratin,g etc once they matched the ready button appearnce once both clicks reayd they goes to enviroment view there they have question fetched , test cases, solution place holders players writes his solution in monaco editor run or submitt piston executes code in docker container, once both submiited in the result view data is updated won, loss, and test cases result, players submitted code, avg run time, submitted at etc
