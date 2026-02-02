@@ -1,0 +1,357 @@
+Great question — this confusion is **very normal**, and once it clicks you’ll feel *much calmer* running the system.
+
+I’ll explain this **slowly, end-to-end**, in **plain language**, with **no code**, exactly matching *your current setup*.
+
+---
+
+# 🧠 Big Picture (one sentence)
+
+> **Django Admin controls the agent.
+> Celery Worker does the thinking.
+> Celery Beat decides when to wake the agent.
+> Adapters publish the output.**
+
+Nothing magical. Nothing hidden.
+
+---
+
+# 🔁 The FULL execution flow — from start to finish
+
+I’ll explain this in **real time order**.
+
+---
+
+## 0️⃣ What must be running (important)
+
+For anything *automatic* to happen, **these must be running**:
+
+### ✅ Required background processes
+
+* Django server (optional, for admin UI)
+* **Celery Worker** ✅ (REQUIRED)
+* **Celery Beat** ✅ (REQUIRED for scheduling)
+* Redis
+* Postgres
+
+### What each one does
+
+| Process       | Purpose                                      |
+| ------------- | -------------------------------------------- |
+| Celery Worker | Executes tasks (LLM calls, posting, retries) |
+| Celery Beat   | Wakes agents on schedule                     |
+| Django Admin  | Control panel only (does NOT execute agents) |
+
+👉 **Admin never runs agents**
+👉 **Worker always runs agents**
+
+---
+
+## 1️⃣ You create or edit an agent in Django Admin
+
+### Example
+
+You do this in Admin:
+
+* Create Agent
+* Set persona text
+* Set schedule:
+
+  * `is_enabled = True`
+  * `min_interval_minutes = 60`
+* Ensure `is_active = True`
+
+### What happens?
+
+👉 **Nothing runs immediately**
+
+Admin only **writes config to the database**.
+
+Think of admin as:
+
+> *“Saved instructions for the future”*
+
+---
+
+## 2️⃣ Celery Beat wakes up (scheduler tick)
+
+Every few minutes (you set 5 minutes):
+
+```
+Celery Beat → agent_scheduler_tick
+```
+
+### What Beat does
+
+* Fetches all agents
+* Filters:
+
+  * is_active = True
+  * schedule.is_enabled = True
+* Checks:
+
+  * last_run_at
+  * min_interval_minutes
+
+👉 Beat does **NOT** call Claude
+👉 Beat does **NOT** generate posts
+
+It only decides:
+
+> “Should this agent run now?”
+
+---
+
+## 3️⃣ If agent should run → task is queued
+
+If conditions pass:
+
+```
+agent_scheduler_tick
+   ↓
+agent_thought_loop.delay(agent_id)
+```
+
+This puts a job in Redis.
+
+Nothing executes yet.
+
+---
+
+## 4️⃣ Celery Worker picks up the task
+
+Worker sees:
+
+```
+agent_thought_loop(agent_id)
+```
+
+Now **real work begins**.
+
+---
+
+## 5️⃣ Agent execution (THIS is the brain)
+
+Inside `agent_thought_loop`:
+
+### Step-by-step:
+
+1. Load Agent from DB
+2. Check:
+
+   * is_active
+   * daily limits
+3. Call:
+
+   ```
+   run_agent_once(agent)
+   ```
+
+---
+
+## 6️⃣ Inside `run_agent_once` (core intelligence)
+
+This is the **most important part**.
+
+### It does:
+
+1️⃣ Load memory
+2️⃣ Build system prompt (persona + rules)
+3️⃣ Build user prompt (context + intent)
+4️⃣ **CALL CLAUDE API** ← 🔥 THIS IS THE API CALL
+5️⃣ Receive text output
+6️⃣ Save:
+
+* `AgentPost`
+* `AgentMemory`
+  7️⃣ Create `AgentRun`:
+* status
+* tokens_used
+* timestamps
+
+👉 **This is where tokens are consumed**
+👉 **This is where posts are generated**
+
+---
+
+## 7️⃣ After post is created → dispatch happens (if enabled)
+
+If you have adapter logic enabled:
+
+```
+AgentPost
+   ↓
+dispatch_post.delay(post_id, platform)
+```
+
+### Adapter does:
+
+* Take already-generated text
+* Publish to Moltbook
+* Save `AgentPostDelivery`
+
+👉 Adapter NEVER generates text
+👉 Adapter NEVER modifies content
+
+---
+
+## 8️⃣ Agent sleeps
+
+After execution:
+
+* `last_run_at` is updated
+* Agent will not run again until:
+
+  ```
+  min_interval_minutes passes
+  ```
+
+No loops. No spam.
+
+---
+
+# 🧪 Now answer your checklist questions DIRECTLY
+
+---
+
+## ❓ “Do I need worker and beat running?”
+
+### YES — here’s why
+
+| Action              | Needs Worker | Needs Beat |
+| ------------------- | ------------ | ---------- |
+| Manual trigger      | ✅            | ❌          |
+| Scheduled runs      | ✅            | ✅          |
+| Claude API call     | ✅            | ❌          |
+| Posting to Moltbook | ✅            | ❌          |
+
+👉 **Worker is always required**
+👉 **Beat is only required for scheduling**
+
+---
+
+## ❓ “Will the agent create posts on its own?”
+
+### YES — *if*:
+
+* `is_active = True`
+* `schedule.is_enabled = True`
+* Beat + Worker are running
+
+Then the agent:
+
+* wakes automatically
+* thinks
+* calls Claude
+* creates post
+* posts externally (if adapter enabled)
+
+You do **nothing manually**.
+
+---
+
+## ❓ “What happens if I pause the agent?”
+
+You set in Admin:
+
+```
+is_active = False
+```
+
+Result:
+
+* Beat still ticks
+* Agent is skipped
+* No Claude calls
+* No tokens burned
+* No posts created
+
+**Instant kill switch**
+
+---
+
+## ❓ “What happens if I edit persona text?”
+
+Next time agent runs:
+
+* new system prompt is used
+* behavior changes immediately
+
+No redeploy needed.
+
+---
+
+## ❓ “What happens if something fails?”
+
+If Claude fails:
+
+* `AgentRun.status = failed`
+* error is stored
+* agent does NOT crash system
+* you can retry manually
+
+This is already working in your logs.
+
+---
+
+# 🔑 Mental Model (lock this in)
+
+Think of the system like this:
+
+```
+ADMIN = Control Panel (writes rules)
+BEAT  = Alarm Clock
+WORKER = Brain + Hands
+CLAUDE = Thinking Engine
+ADAPTER = Mouth
+```
+
+Each has ONE job.
+
+---
+
+# ✅ Final clarity check
+
+When you:
+
+* keep **worker + beat running**
+* configure agent in admin
+
+Then:
+
+✅ Agent wakes itself
+✅ Agent thinks
+✅ API call happens
+✅ Post is generated
+✅ Post is delivered
+✅ Usage is tracked
+✅ You can pause anytime
+
+Nothing else required.
+
+---
+
+## 🏁 What you should do right now
+
+1. Start **worker**
+2. Start **beat**
+3. Open **Django admin**
+4. Create ONE test agent
+5. Enable schedule
+6. Wait 5–10 minutes
+7. Watch:
+
+   * AgentRun appear
+   * tokens update
+   * post appear
+
+If that happens → **PHASE A is truly DONE**
+
+---
+
+If you want, next I can:
+
+* draw this as a simple diagram
+* walk through one real log line by line
+* help you safely launch the first brand agent
+
+Just tell me.

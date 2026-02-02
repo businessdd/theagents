@@ -1,0 +1,103 @@
+from django.utils import timezone
+from theapp.agents.models import Agent, AgentPost, AgentMemory
+from theapp.agents.models.run import AgentRun 
+from theapp.agents.services.llm_client import generate_text
+from theapp.agents.services.prompt_builder import (
+    build_system_prompt,
+    build_user_prompt,
+)
+
+MAX_THOUGHTS_PER_DAY = 3
+
+def can_agent_think(agent: Agent) -> bool:
+    today = timezone.now().date()
+    return agent.posts.filter(created_at__date=today).count() < MAX_THOUGHTS_PER_DAY
+
+
+def run_agent_once(agent: Agent) -> AgentPost | None:
+    if not agent.is_active:
+        return None
+
+    if not can_agent_think(agent):
+        return None
+
+    run = AgentRun.objects.create(agent=agent)
+
+    try:
+        memories = agent.memories.order_by("-created_at")[:5]
+
+        system_prompt = build_system_prompt(agent)
+        user_prompt = build_user_prompt(agent, memories)
+
+        output, tokens_used = generate_text(   # 👈 see note below
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+        )
+        
+        tokens_used = tokens_used or 0
+
+        post = AgentPost.objects.create(
+            agent=agent,
+            content=output,
+            reason="scheduled_thought",
+        )
+
+        AgentMemory.objects.create(
+            agent=agent,
+            memory_type="reflection",
+            content=output,
+            importance=3,
+            source="self",
+        )
+
+        # 👇 MARK RUN SUCCESS
+        run.status = "success"
+        run.tokens_used = tokens_used
+        run.finished_at = timezone.now()
+        run.save()
+
+        return post
+
+    except Exception as e:
+        # 👇 MARK RUN FAILURE
+        run.status = "failed"
+        run.error = str(e)
+        run.finished_at = timezone.now()
+        run.save()
+
+        raise
+
+
+# def run_agent_once(agent: Agent) -> AgentPost | None:
+#     if not agent.is_active:
+#         return None
+
+#     if not can_agent_think(agent):
+#         return None
+    
+
+#     memories = agent.memories.order_by("-created_at")[:5]
+
+#     system_prompt = build_system_prompt(agent)
+#     user_prompt = build_user_prompt(agent, memories)
+
+#     output = generate_text(
+#         system_prompt=system_prompt,
+#         user_prompt=user_prompt,
+#     )
+
+#     post = AgentPost.objects.create(
+#         agent=agent,
+#         content=output,
+#         reason="scheduled_thought",
+#     )
+
+#     AgentMemory.objects.create(
+#         agent=agent,
+#         memory_type="reflection",
+#         content=output,
+#         importance=3,
+#         source="self",
+#     )
+
+#     return post

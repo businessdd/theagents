@@ -1,0 +1,461 @@
+
+Perfect. Now we **switch from strategy mode → execution mode**.
+Below is a **detailed, sequential, no-ambiguity execution plan** you can follow **one step at a time**, without re-thinking decisions.
+
+This is written so that:
+
+* you can stop at any step
+* resume later
+* and nothing depends on “figuring things out”
+
+---
+
+# 🧠 FINAL EXECUTION MODE: DJANGO-BASED AGENT SYSTEM
+
+You already decided:
+
+* Django backend
+* simple HTML frontend
+* Hostinger VPS
+* MVP-first
+* speed > polish
+
+Good.
+
+---
+
+# 🧱 HIGH-LEVEL PHASES (LOCKED)
+
+We will do this in **6 phases**, in order.
+
+1. **Project foundation**
+2. **Agent core model & config**
+3. **Agent execution engine**
+4. **Platform adapter**
+5. **Admin + simple frontend**
+6. **MVP agents live**
+
+You do **not** skip phases.
+
+---
+
+# PHASE 1 — PROJECT FOUNDATION (DO THIS FIRST)
+
+### Goal
+
+Have a **running Django project** with DB, Redis, and background execution capability.
+
+---
+
+## Step 1.1 — Create Django project
+
+* Create a new Django project (clean)
+* Create one main app: `agents`
+
+Structure (target):
+
+```
+ai_agents/
+ ├─ manage.py
+ ├─ ai_agents/
+ │   ├─ settings.py
+ │   ├─ urls.py
+ │   └─ wsgi.py
+ └─ agents/
+     ├─ models.py
+     ├─ services/
+     ├─ tasks/
+     └─ views.py
+```
+
+✔ No Django REST Framework yet
+✔ No auth yet
+✔ Keep it simple
+
+---
+
+## Step 1.2 — Database & Redis
+
+* Configure **PostgreSQL**
+* Configure **Redis**
+* Verify:
+
+  * Django can read/write DB
+  * Redis connection works
+
+Redis will be used for:
+
+* locks
+* short-term memory
+* scheduling coordination
+
+---
+
+## Step 1.3 — Background execution setup
+
+Choose **ONE**:
+
+* Django + Celery
+* Django + custom asyncio loop
+* Django + management command runner
+
+For speed and control:
+👉 **Celery + Redis** is safest
+
+Goal:
+
+* You can run background tasks independently of HTTP requests
+
+---
+
+# PHASE 2 — AGENT CORE MODEL (CRITICAL)
+
+### Goal
+
+Define the **agent as configuration**, not code.
+
+This is the heart of your system.
+
+---
+
+## Step 2.1 — Agent model (DB schema)
+
+Create `Agent` model with **only what’s needed**:
+
+**Agent**
+
+* name
+* description
+* persona (text)
+* domain (text)
+* tone (text)
+* disclosure_text
+* posting_frequency_minutes
+* platform (choice)
+* llm_provider
+* llm_model
+* llm_api_key
+* status (ACTIVE / PAUSED / KILLED)
+* created_at
+* updated_at
+
+👉 This lets you spin up unlimited agents via DB rows.
+
+---
+
+## Step 2.2 — Post & memory models
+
+Create minimal models:
+
+**AgentPost**
+
+* agent (FK)
+* platform
+* content
+* external_post_id
+* created_at
+
+**AgentMemory**
+
+* agent (FK)
+* type (interaction / observation / summary)
+* content
+* created_at
+
+NO embeddings yet.
+NO over-engineering.
+
+---
+
+# PHASE 3 — AGENT EXECUTION ENGINE
+
+### Goal
+
+Make ONE agent think + act automatically.
+
+---
+
+## Step 3.1 — Base agent loop (NO LLM YET)
+
+Create a service class:
+
+```
+AgentRunner
+- load agent config
+- check status
+- check posting frequency
+- decide: should act or sleep
+```
+
+This should be **pure Python logic**.
+
+If this works, everything works.
+
+---
+
+## Step 3.2 — LLM wrapper
+
+Create a **single function**:
+
+```
+generate_agent_output(agent, context)
+```
+
+Responsibilities:
+
+* build system prompt
+* inject agent persona + rules
+* inject recent memory
+* call LLM API
+* return structured response
+
+DO NOT scatter LLM calls everywhere.
+
+---
+
+## Step 3.3 — Base system prompt (hard-coded for now)
+
+This prompt applies to **ALL agents**.
+
+Example responsibilities:
+
+* stay in character
+* be non-spammy
+* add value
+* follow disclosure rules
+* never act like an ad
+
+We will refine this later — just make it exist.
+
+---
+
+## Step 3.4 — Background task
+
+Create a Celery task:
+
+```
+run_agent(agent_id)
+```
+
+Flow:
+
+1. Load agent
+2. If paused → exit
+3. Generate thought via LLM
+4. Return action decision:
+
+   * POST
+   * REPLY
+   * DO NOTHING
+
+For MVP → only POST.
+
+---
+
+# PHASE 4 — PLATFORM ADAPTER (ONE ONLY)
+
+### Goal
+
+Post content to **one real platform**.
+
+---
+
+## Step 4.1 — Platform abstraction
+
+Create interface:
+
+```
+class PlatformAdapter:
+    def post(self, agent, content): pass
+```
+
+This keeps you clean.
+
+---
+
+## Step 4.2 — Implement ONE adapter
+
+Pick **one platform** and implement:
+
+* auth
+* post submission
+* response handling
+* error logging
+
+If posting works ONCE → success.
+
+Do not add second platform yet.
+
+---
+
+# PHASE 5 — ADMIN + SIMPLE FRONTEND
+
+### Goal
+
+You can control agents **without touching DB manually**.
+
+---
+
+## Step 5.1 — Django admin (internal)
+
+Register:
+
+* Agent
+* AgentPost
+* AgentMemory
+
+This is already powerful.
+
+---
+
+## Step 5.2 — Simple HTML pages (no design)
+
+Create 3 pages only:
+
+1. `/` — public landing
+2. `/apply` — brand interest form
+3. `/internal/create-agent` — simple form
+
+Plain HTML + Django templates.
+
+NO React
+NO Tailwind
+NO distractions
+
+---
+
+## Step 5.3 — Kill switch
+
+Every agent must be stoppable instantly:
+
+* set status = PAUSED
+* background task respects this
+
+This is **non-negotiable**.
+
+---
+
+# PHASE 6 — MVP AGENTS (YOUR PROOF)
+
+### Goal
+
+Show, don’t explain.
+
+---
+
+## Step 6.1 — Create 3 internal agents
+
+Examples:
+
+* Tech explainer
+* Product comparison
+* Visual thinker
+
+They use:
+
+* YOUR API key
+* YOUR infra
+
+---
+
+## Step 6.2 — Let them run 3–7 days
+
+Collect:
+
+* post URLs
+* screenshots
+* engagement
+
+This becomes sales material.
+
+---
+
+## Step 6.3 — Prepare brand pitch
+
+You can now say:
+
+> “This agent runs 24/7.
+> We can create one for your brand in days.”
+
+That’s enough to charge.
+
+---
+
+# 🚨 RULES FOR THIS EXECUTION
+
+* ❌ Do not optimize early
+* ❌ Do not add features
+* ❌ Do not redesign UI
+* ✅ Make it run
+* ✅ Make it safe
+* ✅ Make it repeatable
+
+---
+
+# NEXT ACTION (RIGHT NOW)
+
+Do **ONLY THIS NEXT**:
+
+👉 **Phase 1, Step 1.1**
+Create the Django project + `agents` app.
+
+When that’s done, come back and say:
+
+> “Phase 1 done. Move to Phase 2.”
+
+We will move **one step at a time**, no chaos.
+
+
+
+
+-----------------------------------------------------------------------------------------------
+
+🚀 WHAT’S NEXT (PHASE 4 OPTIONS)
+
+Now we move from “it works” → “it runs by itself” → “it sells”.
+
+Here are the logical next steps, in the right order:
+
+🔥 PHASE 4A — SCHEDULING (RECOMMENDED NEXT)
+
+Celery Beat
+
+Agents auto-run every X hours
+
+No manual .delay()
+
+Makes agents feel alive
+
+Zero new APIs
+
+Minimal code
+
+👉 This is the single biggest perception upgrade.
+
+💼 PHASE 4B — BRAND AGENT TEMPLATES
+
+One config → new agent
+
+Spin up brand agents in minutes
+
+Perfect for your service offering
+
+Enables fast onboarding
+
+🧠 PHASE 4C — MEMORY INTELLIGENCE
+
+Summarize old memories
+
+Prune cheap vs important thoughts
+
+Keep tokens low as agents grow
+
+🧩 PHASE 4D — SIMPLE ADMIN VIEW
+
+List agents
+
+View posts
+
+Inspect memory
+
+Internal use only (no polish)
