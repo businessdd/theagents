@@ -31,8 +31,11 @@ class MoltbookAdapter:
             timeout=20,
         )
 
-        if response.status_code != 200:
-            raise Exception(f"Moltbook {response.status_code}: {response.text}")
+        if response.status_code not in (200, 201):
+            raise Exception(
+                f"Moltbook error {response.status_code}: {response.text}"
+            )
+
 
         return response.json()["data"]["id"]
 
