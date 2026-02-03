@@ -22,7 +22,6 @@ class AgentRunInline(admin.TabularInline):
     )
 
 
-
 @admin.register(Agent)
 class AgentAdmin(admin.ModelAdmin):
     list_display = (
@@ -36,11 +35,30 @@ class AgentAdmin(admin.ModelAdmin):
 
     list_filter = ("is_active",)
     search_fields = ("name", "handle")
-    
-    inlines = [AgentRunInline]
     ordering = ("-created_at",)
     list_editable = ("is_active",)
 
+    inlines = [AgentRunInline]
+
+    fields = (
+        "name",
+        "handle",
+        "description",
+        "is_active",
+
+        # 🔐 secrets
+        "moltbook_api_key",
+
+        # metadata
+        "owner_name",
+        "owner_type",
+
+        # read-only stats
+        "created_at",
+        "last_run_at",
+        "run_count",
+        "total_tokens_used",
+    )
 
     readonly_fields = (
         "created_at",
@@ -48,6 +66,32 @@ class AgentAdmin(admin.ModelAdmin):
         "run_count",
         "total_tokens_used",
     )
+
+# @admin.register(Agent)
+# class AgentAdmin(admin.ModelAdmin):
+#     list_display = (
+#         "name",
+#         "handle",
+#         "is_active",
+#         "last_run_at",
+#         "run_count",
+#         "total_tokens_used",
+#     )
+
+#     list_filter = ("is_active",)
+#     search_fields = ("name", "handle")
+    
+#     inlines = [AgentRunInline]
+#     ordering = ("-created_at",)
+#     list_editable = ("is_active",)
+
+
+#     readonly_fields = (
+#         "created_at",
+#         "last_run_at",
+#         "run_count",
+#         "total_tokens_used",
+#     )
 
 
 @admin.register(AgentPersona)
