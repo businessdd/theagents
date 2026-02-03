@@ -13,9 +13,10 @@ def dispatch_post(post_id, platform):
 
     adapter = MoltbookAdapter()
 
-    delivery = AgentPostDelivery.objects.create(
+    delivery, _ = AgentPostDelivery.objects.get_or_create(
         post=post,
-        platform=platform
+        platform=platform,
+        defaults={"status": "pending"},
     )
 
     try:
