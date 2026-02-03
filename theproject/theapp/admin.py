@@ -7,6 +7,7 @@ from theapp.agents.models.post import AgentPost
 from theapp.agents.models.memory import AgentMemory
 from theapp.agents.models.run import AgentRun
 from theapp.agents.models.delivery import AgentPostDelivery
+from theapp.tasks.post_dispatcher import dispatch_post
 
 
 class AgentRunInline(admin.TabularInline):
@@ -164,6 +165,8 @@ class AgentPostAdmin(admin.ModelAdmin):
     list_display = ("agent", "reason", "created_at")
     search_fields = ("agent__name",)
 
+    actions = ["publish_to_moltbook"]
+
     readonly_fields = (
         "agent",
         "content",
@@ -171,6 +174,16 @@ class AgentPostAdmin(admin.ModelAdmin):
         "created_at",
     )
 
+    def publish_to_moltbook(self, request, queryset):
+        for post in queryset:
+            dispatch_post.delay(post.id, "moltbook")
+
+        self.message_user(
+            request,
+            f"{queryset.count()} post(s) sent to Moltbook for delivery."
+        )
+
+    publish_to_moltbook.short_description = "🚀 Publish selected posts to Moltbook"
 
 @admin.register(AgentPostDelivery)
 class AgentPostDeliveryAdmin(admin.ModelAdmin):
