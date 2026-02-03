@@ -1,5 +1,5 @@
 import requests
-from django.conf import settings
+
 from .base import BaseAdapter
 
 class MoltbookAdapter(BaseAdapter):
@@ -10,30 +10,28 @@ class MoltbookAdapter(BaseAdapter):
         agent = post.agent
 
         if not agent.moltbook_api_key:
-            raise ValueError("Moltbook API key not set for agent")
-
-        payload = {
-            "submolt": "general",
-            "title": post.content[:80],
-            "content": post.content,
-        }
+            raise ValueError("Missing Moltbook API key")
 
         headers = {
             "Authorization": f"Bearer {agent.moltbook_api_key}",
             "Content-Type": "application/json",
         }
 
-        response = requests.post(
+        payload = {
+            "submolt": "general",
+            "title": None,
+            "content": post.content,
+        }
+
+        resp = requests.post(
             f"{self.API_BASE}/posts",
             json=payload,
             headers=headers,
-            timeout=10,
+            timeout=15,
         )
 
-        if response.status_code != 200:
-            raise Exception(
-                f"Moltbook error {response.status_code}: {response.text}"
-            )
+        if resp.status_code != 200:
+            raise RuntimeError(resp.text)
 
-        data = response.json()
+        data = resp.json()
         return data.get("data", {}).get("id")
