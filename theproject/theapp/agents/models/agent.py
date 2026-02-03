@@ -5,6 +5,13 @@ from django.db.models import Sum
 
 class Agent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    moltbook_api_key = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        help_text="Moltbook API key for this agent"
+    )
 
     name = models.CharField(max_length=100)
     handle = models.CharField(max_length=50, unique=True)
