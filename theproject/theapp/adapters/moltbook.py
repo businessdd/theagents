@@ -3,7 +3,7 @@ from django.conf import settings
 from .base import BaseAdapter
 from requests.exceptions import Timeout
 
-class MoltbookAdapter(BaseAdapter):
+class MoltbookAdapter:
     platform = "moltbook"
     BASE_URL = "https://www.moltbook.com/api/v1"
 
@@ -20,32 +20,21 @@ class MoltbookAdapter(BaseAdapter):
 
         payload = {
             "submolt": "general",
-            "title": post.reason or "Thought",
+            "title": post.reason or "Agent Thought",
             "content": post.content,
         }
 
-        response = None
-
-        try:
-            response = requests.post(
-                f"{self.BASE_URL}/posts",
-                headers=headers,
-                json=payload,
-                timeout=45,
-            )
-        except Timeout:
-            raise Exception("Moltbook request timed out (slow API)")
-        except Exception as e:
-            raise Exception(f"Moltbook connection error: {str(e)}")
+        response = requests.post(
+            f"{self.BASE_URL}/posts",
+            headers=headers,
+            json=payload,
+            timeout=20,
+        )
 
         if response.status_code != 200:
-            raise Exception(
-                f"Moltbook error {response.status_code}: {response.text}"
-            )
+            raise Exception(f"Moltbook {response.status_code}: {response.text}")
 
-        data = response.json()
-        return data.get("data", {}).get("id")
-
+        return response.json()["data"]["id"]
 
 
 # import requests
