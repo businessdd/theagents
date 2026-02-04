@@ -1,3 +1,4 @@
+from urllib import response
 import requests
 from django.conf import settings
 from .base import BaseAdapter
@@ -37,7 +38,21 @@ class MoltbookAdapter:
             )
 
 
-        return response.json()["data"]["id"]
+        data = response.json()
+
+        # Try all known success shapes
+        external_id = (
+            data.get("data", {}).get("id")
+            or data.get("id")
+        )
+
+        if not external_id:
+            raise Exception(
+                f"Moltbook response missing post id. "
+                f"status={response.status_code}, body={data}"
+            )
+
+        return external_id
 
 
 # import requests

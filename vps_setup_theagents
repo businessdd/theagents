@@ -14,7 +14,6 @@ sudo systemctl restart theagents-celery-worker
 
 
 sudo systemctl restart theagents-gunicorn
-sudo systemctl restart theagents-celery-worker
 sudo systemctl restart theagents-celery-beat
 sudo systemctl restart nginx
 
