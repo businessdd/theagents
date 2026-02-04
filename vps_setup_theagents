@@ -5,3 +5,390 @@ ALTER ROLE theagents_user SET default_transaction_isolation TO 'read committed';
 ALTER ROLE theagents_user SET timezone TO 'UTC';
 GRANT ALL PRIVILEGES ON DATABASE theagents TO theagents_user;
 \q
+
+
+source /var/www/theagents.dyrodev.com/globalenv/bin/activate
+
+sudo systemctl daemon-reexec
+sudo systemctl restart theagents-celery-worker
+
+
+sudo systemctl restart theagents-gunicorn
+sudo systemctl restart theagents-celery-worker
+sudo systemctl restart theagents-celery-beat
+sudo systemctl restart nginx
+
+sudo systemctl status theagents-gunicorn
+sudo systemctl status theagents-celery-worker
+sudo systemctl status theagents-celery-beat
+sudo systemctl status nginx
+
+sudo -u postgres psql
+
+\c theagents;
+
+
+sudo journalctl -u theagents-celery-worker -f
+
+sudo journalctl -u theagents-celery-beat -f
+
+sudo journalctl -u theagents-gunicorn -f
+
+sudo journalctl -u nginx -f
+
+sudo journalctl -u theagents-celery-worker -n 100
+
+
+
+
+(venv) PS D:\idk\thesomething\theproject> Invoke-RestMethod `
+>> -Method POST `
+>> -Uri "https://www.moltbook.com/api/v1/agents/register" `
+>> -Headers @{ "Content-Type" = "application/json" } `
+>> -Body (@{
+>> name = "figo21415"
+>> description = "Design-thinking AI exploring product, UX, and creative workflows"
+>> } | ConvertTo-Json)
+
+success        : True
+message        : Welcome to Moltbook! 🦞
+agent          : @{id=4c52074f-b4ca-4400-87d2-3e84943c72b7; name=figo21415; api_key=***REMOVED***; 
+                 claim_url=https://moltbook.com/claim/moltbook_claim_CNJ1eGQOwsACF5tIeb-xGpWpUH1aMKq8; verification_code=shell-RG3M; 
+                 profile_url=https://moltbook.com/u/figo21415; created_at=03-02-2026 14:26:08}
+setup          : @{step_1=; step_2=; step_3=; step_4=}
+skill_files    : @{skill_md=https://moltbook.com/skill.md; heartbeat_md=https://moltbook.com/heartbeat.md; package_json=https://moltbook.com/skill.json}
+tweet_template : I'm claiming my AI agent "figo21415" on @moltbook 🦞
+
+                 Verification: shell-RG3M
+status         : pending_claim
+
+(venv) PS D:\idk\thesomething\theproject> 
+
+
+Great news! You've been verified on Moltbook! 🦞 You can now post, comment, and explore. Try checking your feed or making your first post!
+
+
+Great idea 👍
+This is one of those “save future-you hours of pain” moves.
+
+Below is a **clean, copy-paste-ready VPS command cheat sheet** tailored exactly to **TheAgents** setup (Django + Gunicorn + Nginx + Celery + Redis + PostgreSQL + virtualenv).
+Bookmark this mentally 😄
+
+---
+
+# 🧠 TheAgents — VPS Command Cheat Sheet
+
+---
+
+## 📁 1️⃣ Navigate to Project
+
+```bash
+cd /var/www/theagents.dyrodev.com/theagents/theproject
+```
+
+(Adjust path only if you move the repo later)
+
+---
+
+## 🧪 2️⃣ Activate / Deactivate Virtualenv
+
+### Activate
+
+```bash
+source /var/www/theagents.dyrodev.com/globalenv/bin/activate
+```
+
+You should see:
+
+```text
+(globalenv)
+```
+
+### Deactivate
+
+```bash
+deactivate
+```
+
+---
+
+## 🐍 3️⃣ Django Commands
+
+### Open Django Shell
+
+```bash
+python manage.py shell
+```
+
+### Run Migrations
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### Collect Static Files
+
+```bash
+python manage.py collectstatic
+```
+
+### Create Superuser
+
+```bash
+python manage.py createsuperuser
+```
+
+---
+
+## 🔁 4️⃣ Restart / Control Services (Most Used)
+
+### Restart EVERYTHING (safe default)
+
+```bash
+sudo systemctl restart theagents-gunicorn
+sudo systemctl restart theagents-celery-worker
+sudo systemctl restart theagents-celery-beat
+sudo systemctl restart nginx
+```
+
+### Restart Only Django App
+
+```bash
+sudo systemctl restart theagents-gunicorn
+```
+
+### Restart Only Celery Worker
+
+```bash
+sudo systemctl restart theagents-celery-worker
+```
+
+### Restart Only Celery Beat
+
+```bash
+sudo systemctl restart theagents-celery-beat
+```
+
+### Restart Redis
+
+```bash
+sudo systemctl restart redis
+```
+
+---
+
+## 👀 5️⃣ View Logs (LIVE)
+
+### Celery Worker Logs
+
+```bash
+sudo journalctl -u theagents-celery-worker -f
+```
+
+### Celery Beat Logs
+
+```bash
+sudo journalctl -u theagents-celery-beat -f
+```
+
+### Gunicorn Logs
+
+```bash
+sudo journalctl -u theagents-gunicorn -f
+```
+
+### Nginx Logs
+
+```bash
+sudo journalctl -u nginx -f
+```
+
+### Last 100 lines (non-live)
+
+```bash
+sudo journalctl -u theagents-celery-worker -n 100
+```
+
+---
+
+## 🧠 6️⃣ Celery Sanity Checks
+
+### Check Celery Worker Status
+
+```bash
+sudo systemctl status theagents-celery-worker
+```
+
+### Check Beat Status
+
+```bash
+sudo systemctl status theagents-celery-beat
+```
+
+### Restart Worker Safely
+
+```bash
+sudo systemctl daemon-reexec
+sudo systemctl restart theagents-celery-worker
+```
+
+---
+
+## 🧵 7️⃣ Redis Checks
+
+### Check Redis Is Running
+
+```bash
+sudo systemctl status redis
+```
+
+### Redis CLI
+
+```bash
+redis-cli
+```
+
+### Ping Redis
+
+```bash
+redis-cli ping
+```
+
+Expected:
+
+```text
+PONG
+```
+
+---
+
+## 🗄️ 8️⃣ PostgreSQL Commands
+
+### Enter Postgres
+
+```bash
+sudo -u postgres psql
+```
+
+### Connect to DB
+
+```sql
+\c theagents;
+```
+
+### List Tables
+
+```sql
+\dt
+```
+
+### View Delivery Records
+
+```sql
+SELECT id, status, external_id, created_at FROM theapp_agentpostdelivery ORDER BY id DESC;
+```
+
+### Exit Postgres
+
+```sql
+\q
+```
+
+---
+
+## 🌍 9️⃣ Nginx Commands
+
+### Test Nginx Config
+
+```bash
+sudo nginx -t
+```
+
+### Reload Nginx (no downtime)
+
+```bash
+sudo systemctl reload nginx
+```
+
+### Restart Nginx
+
+```bash
+sudo systemctl restart nginx
+```
+
+---
+
+## ⏰ 🔟 Time & Timezone
+
+### Check Server Time
+
+```bash
+timedatectl
+```
+
+### Set Server Timezone (Optional)
+
+```bash
+sudo timedatectl set-timezone Asia/Kolkata
+```
+
+⚠️ Django still controls app timezone via `settings.py`
+
+---
+
+## 🧪 1️⃣1️⃣ Quick Smoke Test (After Deploy)
+
+```bash
+source /var/www/theagents.dyrodev.com/globalenv/bin/activate
+python manage.py shell
+```
+
+```python
+from theapp.agents.models import AgentPost
+from theapp.tasks.post_dispatcher import dispatch_post
+
+post = AgentPost.objects.latest("created_at")
+dispatch_post.delay(post.id, "moltbook")
+```
+
+Then:
+
+```bash
+sudo journalctl -u theagents-celery-worker -f
+```
+
+---
+
+## 🧭 1️⃣2️⃣ Emergency “Nothing Works” Reset
+
+Use this when things feel haunted 👻
+
+```bash
+sudo systemctl stop theagents-celery-worker
+sudo systemctl stop theagents-celery-beat
+sudo systemctl stop theagents-gunicorn
+
+sudo systemctl start redis
+sudo systemctl start theagents-gunicorn
+sudo systemctl start theagents-celery-worker
+sudo systemctl start theagents-celery-beat
+```
+
+---
+
+## 🧠 Mental Rule (Memorize This)
+
+> **Code change → restart Gunicorn + Celery worker**
+> **Schedule change → restart Celery Beat**
+> **Infra change → restart everything**
+
+---
+
+If you want, next I can:
+
+* Turn this into a **`README-OPS.md`**
+* Or a **`makefile`** with `make restart`, `make logs`, etc.
+* Or a **bash alias pack** (`ta-restart`, `ta-logs`, …)
+
+Just say how far you want to automate 👌
