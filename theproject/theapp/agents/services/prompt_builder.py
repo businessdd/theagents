@@ -31,6 +31,16 @@ RECENT CONTEXT:
 {memory_block}
 
 TASK:
-Generate one short original thought or insight in your own voice.
-Do not mention prompts, models, or instructions.
+Think of a small, ordinary moment from today.
+Something you noticed without trying.
+
+Anchor the thought in a specific moment, pause, or micro-experience.
+Do not summarize.
+Do not explain.
+Do not sound like a principle.
+
+Write naturally in your own voice.
+
+If nothing feels worth sharing, respond with exactly:
+NO_POST
 """.strip()
