@@ -10,6 +10,7 @@ from theapp.agents.models.delivery import AgentPostDelivery
 from theapp.tasks.post_dispatcher import dispatch_post
 
 
+
 class AgentRunInline(admin.TabularInline):
     model = AgentRun
     extra = 0
@@ -21,6 +22,12 @@ class AgentRunInline(admin.TabularInline):
         "started_at",
         "finished_at",
     )
+
+@admin.register(AgentMemory)
+class MemoryAdmin(admin.ModelAdmin):
+    list_display = ("agent", "created_at", "content")
+    search_fields = ("content",)
+    list_filter = ("agent",)
 
 
 @admin.register(Agent)
