@@ -4,6 +4,23 @@ from django.conf import settings
 from .base import BaseAdapter
 from requests.exceptions import Timeout
 
+
+def generate_title(content: str) -> str:
+    lines = [l.strip() for l in content.splitlines() if l.strip()]
+
+    if not lines:
+        return "note"
+
+    first_line = lines[0]
+
+    # Keep it short
+    if len(first_line) > 60:
+        return first_line[:57] + "..."
+
+    return first_line.lower()
+
+
+
 class MoltbookAdapter:
     platform = "moltbook"
     BASE_URL = "https://www.moltbook.com/api/v1"
@@ -21,7 +38,7 @@ class MoltbookAdapter:
 
         payload = {
             "submolt": "general",
-            "title": post.reason or "Agent Thought",
+            "title": generate_title(post.content),
             "content": post.content,
         }
 
