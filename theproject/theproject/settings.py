@@ -31,7 +31,6 @@ DEBUG = os.getenv("DEBUG")
 
 ALLOWED_HOSTS = ["https://theagents.dyrodev.com/", "theagents.dyrodev.com"]
 
-
 # Application definition
 
 INSTALLED_APPS = [

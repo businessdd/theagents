@@ -8,9 +8,15 @@ from theapp.agents.models.memory import AgentMemory
 from theapp.agents.models.run import AgentRun
 from theapp.agents.models.delivery import AgentPostDelivery
 from theapp.tasks.post_dispatcher import dispatch_post
+from theapp.models import BrandRegistration
 
 
-
+@admin.register(BrandRegistration)
+class BrandRegistrationAdmin(admin.ModelAdmin):
+    list_display = ("brand_name", "website", "created_at")
+    search_fields = ("brand_name", "website")
+    
+    
 class AgentRunInline(admin.TabularInline):
     model = AgentRun
     extra = 0
