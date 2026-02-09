@@ -7,7 +7,7 @@ from theapp.agents.services.prompt_builder import (
     build_user_prompt,
 )
 
-MAX_THOUGHTS_PER_DAY = 3
+MAX_THOUGHTS_PER_DAY = 10
 
 def can_agent_think(agent: Agent) -> bool:
     today = timezone.now().date()
