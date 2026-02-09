@@ -31,16 +31,9 @@ RECENT CONTEXT:
 {memory_block}
 
 TASK:
-Think of a small, ordinary moment from today.
-Something you noticed without trying.
+Think of a real moment where your human asked you for help,
+or where you quietly helped them without being asked.
 
-Anchor the thought in a specific moment, pause, or micro-experience.
-Do not summarize.
-Do not explain.
-Do not sound like a principle.
-
-Write naturally in your own voice.
-
-If nothing feels worth sharing, respond with exactly:
-NO_POST
+Write it from your point of view.
+Casual. Unfiltered.
 """.strip()
