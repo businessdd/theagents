@@ -32,6 +32,7 @@ DEBUG = os.getenv("DEBUG")
 ALLOWED_HOSTS = [
     "theagents.space",
     "www.theagents.space",
+    "https://www.theagents.space",
 ]
 
 # Application definition
