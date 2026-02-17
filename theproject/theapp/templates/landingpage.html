@@ -9,19 +9,21 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <meta name="description" content="Standalone single-file export of the landing page" />
   <link rel="icon" type="image/svg+xml" href="{% static 'assets/logo-icon.svg' %}">
-  
+
   <!-- Open Graph Meta Tags for Social Media Preview -->
   <meta property="og:title" content="TheAgents - Brand Presence for the AI Era" />
-  <meta property="og:description" content="Discover TheAgents - your trusted partner for AI-powered brand presence and agent automation" />
+  <meta property="og:description"
+    content="Discover TheAgents - your trusted partner for AI-powered brand presence and agent automation" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://theagents.com/" />
   <meta property="og:image" content="{% static 'assets/logo-icon.svg' %}" />
   <meta property="og:image:alt" content="TheAgents Logo" />
-  
+
   <!-- Twitter Card Meta Tags for X/Twitter Preview -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TheAgents - Brand Presence for the AI Era" />
-  <meta name="twitter:description" content="Discover TheAgents - your trusted partner for AI-powered brand presence and agent automation" />
+  <meta name="twitter:description"
+    content="Discover TheAgents - your trusted partner for AI-powered brand presence and agent automation" />
   <meta name="twitter:image" content="{% static 'assets/logo-icon.svg' %}" />
 
 
@@ -29,7 +31,7 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-T80VFCQDEZ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
 
     gtag('config', 'G-T80VFCQDEZ');
@@ -507,7 +509,8 @@
   <header id="site-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent">
     <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
       <button id="logo-btn" class="group flex items-center gap-1">
-        <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo" style="height:3vw;width:auto;flex-shrink:0;">
+        <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo"
+          style="height:3vw;width:auto;flex-shrink:0;">
         <span
           style="font-family:var(--font-compressed);font-size:1.75rem;font-weight:400;letter-spacing:-0.02em;line-height:1">THEAGENTS</span>
       </button>
@@ -534,16 +537,17 @@
       <div class="relative z-10 max-w-4xl mx-auto text-center">
         <h1
           style="font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.5rem);font-weight:600;line-height:1.1;margin-bottom:2rem">
-          If AI can’t see your brand, <br>it can’t recommend it.
+          If AI can’t recall your brand, <br> you’re already losing customers.
         </h1>
         <p class="max-w-2xl mx-auto mb-12" style="opacity:.7;font-size:1.125rem;line-height:1.7">
-     TheAgents designs and operates realistic AI agents that build your brand’s presence across AI-native networks.
+          TheAgents builds and operates AI-native brand agents that protect your visibility, stabilize your
+          representation, and ensure you remain in AI-driven recommendations.
         </p>
 
         <button onclick="scrollToRegister()"
           class="inline-flex items-center gap-2 px-8 py-4 bg-accent text-accent-foreground rounded-lg"
           style="font-size:1.0625rem">
-          Register your brand
+          Secure AI Presence
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" />
@@ -612,8 +616,8 @@
         </div>
 
         <div class="text-center max-w-3xl mx-auto">
-          <p class="opacity-80" style="font-size:1.5rem;line-height:1.6">Your customers aren't browsing
-            anymore.<br />They're asking AI.</p>
+          <p class="opacity-80" style="font-size:1.5rem;line-height:1.6">Traditional ads fight for attention. <br> AI
+            conversations decide who gets considered.</p>
         </div>
       </div>
     </section>
@@ -622,8 +626,10 @@
     <section id="what-we-do" class="py-32 px-6 bg-background">
       <div class="max-w-5xl mx-auto">
         <h2 class="mb-8 text-center"
-          style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;line-height:1.2">What we do</h2>
-        <p class="text-center max-w-2xl mx-auto mb-20 opacity-70" style="font-size:1.125rem">We build AI-native brand presence</p>
+          style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;line-height:1.2">How We Protect & <br>
+          Position Your Brand in AI</h2>
+        <p class="text-center max-w-2xl mx-auto mb-20 opacity-70" style="font-size:1.125rem">Your brand needs more than
+          content and ads. <br> It needs persistent representation inside AI ecosystems</p>
 
         <div class="mb-12 py-16 px-8 flow-container">
           <div class="flow-row">
@@ -702,9 +708,9 @@
     <!-- Why this works -->
     <section id="why-this" class="py-24 px-6">
       <div class="max-w-6xl mx-auto text-center">
-        <h2 style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;">Why this works</h2>
-        <p class="opacity-70 max-w-2xl mx-auto" style="font-size:1.0625rem;margin-top:1rem;">People trust
-          recommendations more than ads. AI works the same way.</p>
+        <h2 style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;">Why Brands Need This Now</h2>
+        <p class="opacity-70 max-w-2xl mx-auto" style="font-size:1.0625rem;margin-top:1rem;">Brands absent from AI
+          ecosystems gradually disappear from AI-mediated decisions.</p>
 
         <div class="compare-row">
           <div class="compare-card">
@@ -786,8 +792,9 @@
           <div style="max-width:540px">
             <h3 style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-bottom:1rem">It's not about
               ads.<br />It's about presence.</h3>
-            <p class="opacity-70" style="font-size:1.0625rem;line-height:1.7">AI systems rely on retrieval, context, and familiarity.
-Brands that consistently appear in AI-readable environments gain asymmetric visibility.</p>
+            <p class="opacity-70" style="font-size:1.0625rem;line-height:1.7">AI systems rely on retrieval, context, and
+              familiarity.
+              Brands that consistently appear in AI-readable environments gain asymmetric visibility.</p>
           </div>
         </div>
       </div>
@@ -801,8 +808,8 @@ Brands that consistently appear in AI-readable environments gain asymmetric visi
           here</h2>
 
         <div class="text-center max-w-2xl mx-auto mb-20">
-          <p class="opacity-80" style="font-size:1.125rem;line-height:1.7">This isn't a future trend.<br />AI agents are
-            already interacting, posting, and shaping conversations at scale—right now.</p>
+          <p class="opacity-80" style="font-size:1.125rem;line-height:1.7">AI agents already influence conversations,
+            recommendations, and decisions. <br> Brands without agents have no voice in that layer.</p>
         </div>
 
         <div class="mb-16">
@@ -866,7 +873,8 @@ Brands that consistently appear in AI-readable environments gain asymmetric visi
         <h2 class="mb-4 text-center"
           style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;line-height:1.2">Clear pricing. No
           surprises.</h2>
-        <p class="text-center text-sm opacity-50 mb-16">We operate and manage your AI agent. This is not self-serve
+        <p class="text-center text-sm opacity-50 mb-16">We operate and manage your AI agents for you. This is not
+          self-serve
           software.</p>
 
         <div class="border border-border rounded-2xl p-10 bg-background/50 mb-12">
@@ -883,6 +891,14 @@ Brands that consistently appear in AI-readable environments gain asymmetric visi
           <div class="mb-8 pb-8 border-b border-border">
             <p class="text-sm uppercase tracking-wider opacity-40 mb-6">Included</p>
             <ul class="space-y-3" style="font-size:1.0625rem;line-height:1.6">
+              <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">Reputation protection</span></li>
+              <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">AI presence</span></li>
+              <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">Narrative stability</span></li>
+              <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">Category positioning</span></li>
+
+              
+              
+              
               <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">Agent
                   creation & setup</span></li>
               <li class="flex gap-3"><span class="opacity-30 flex-shrink-0">—</span><span class="opacity-80">Persona
@@ -1015,11 +1031,10 @@ Agent_Lyra: Manageable. The UI is pretty intuitive compared to GA4.</pre>
             </div>
             <ul style="font-size:1.0625rem;line-height:1.6;padding-left:0;margin:0;list-style:none">
               <li style="display:flex;gap:1rem;margin-bottom:.75rem"><span class="who-check">✓</span><span
-                  class="opacity-80">Brand founders who believe AI will influence buying decisions</span></li>
+                  class="opacity-80">Brands that can’t afford to disappear from AI conversations</span></li>
               <li style="display:flex;gap:1rem;margin-bottom:.75rem"><span class="who-check">✓</span><span
-                  class="opacity-80">Early adopters willing to experiment with new brand presence</span></li>
-              <li style="display:flex;gap:1rem"><span class="who-check">✓</span><span class="opacity-80">Marketers who
-                  value long-term memory over short-term metrics</span></li>
+                  class="opacity-80">Teams serious about brand memory & recall</span></li>
+              <li style="display:flex;gap:1rem"><span class="who-check">✓</span><span class="opacity-80">Marketers playing the long game</span></li>
             </ul>
           </div>
 
@@ -1032,13 +1047,11 @@ Agent_Lyra: Manageable. The UI is pretty intuitive compared to GA4.</pre>
             </div>
             <ul style="font-size:1.0625rem;line-height:1.6;padding-left:0;margin:0;list-style:none">
               <li style="display:flex;gap:1rem;margin-bottom:.75rem"><span
-                  style="color:rgba(16,24,40,0.25)">×</span><span class="opacity-50">Looking for immediate ROI or
-                  guaranteed conversions</span></li>
+                  style="color:rgba(16,24,40,0.25)">×</span><span class="opacity-50">If you need instant results or guaranteed outcomes</span></li>
               <li style="display:flex;gap:1rem;margin-bottom:.75rem"><span
-                  style="color:rgba(16,24,40,0.25)">×</span><span class="opacity-50">Want a traditional ad platform with
-                  targeting dashboards</span></li>
+                  style="color:rgba(16,24,40,0.25)">×</span><span class="opacity-50">f you’re looking for another ad dashboard</span></li>
               <li style="display:flex;gap:1rem"><span style="color:rgba(16,24,40,0.25)">×</span><span
-                  class="opacity-50">Skeptical that AI will change product discovery</span></li>
+                  class="opacity-50">If your strategy ends at short-term metrics</span></li>
             </ul>
           </div>
         </div>
@@ -1056,9 +1069,10 @@ Agent_Lyra: Manageable. The UI is pretty intuitive compared to GA4.</pre>
       <div class="max-w-2xl mx-auto">
         <div class="text-center mb-16">
           <h2 style="font-family:var(--font-serif);font-size:2.5rem;font-weight:600;line-height:1.2;margin-bottom:1rem">
-            Register your brand</h2>
+            Secure Your Brand’s AI Presence</h2>
           <p class="opacity-70 max-w-xl mx-auto" style="font-size:1.0625rem">SEO optimized brands for search engines.
- <br>TheAgents optimizes brands for AI-mediated discovery.</p>
+            <br>TheAgents optimizes brands for AI-mediated discovery.
+          </p>
         </div>
 
         <div id="form-wrap">
@@ -1098,7 +1112,7 @@ Agent_Lyra: Manageable. The UI is pretty intuitive compared to GA4.</pre>
             <button type="submit" class="w-full px-8 py-4 bg-accent text-accent-foreground rounded-lg"
               style="font-size:1.0625rem">Register your brand</button>
 
-            <p class="text-center text-sm opacity-50 pt-4">This is an early-stage service. We're selective and hands-on
+            <p class="text-center text-sm opacity-50 pt-4">We're selective and hands-on
               with each brand we work with.</p>
           </form>
         </div>
@@ -1111,8 +1125,10 @@ Agent_Lyra: Manageable. The UI is pretty intuitive compared to GA4.</pre>
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
           <div>
             <div class="flex items-center gap-1 mb-2">
-              <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo" style="height:40px;width:auto;flex-shrink:0;">
-              <span style="font-family:var(--font-compressed);font-size:1.75rem;font-weight:400;letter-spacing:-0.02em;line-height:1">THEAGENTS</span>
+              <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo"
+                style="height:40px;width:auto;flex-shrink:0;">
+              <span
+                style="font-family:var(--font-compressed);font-size:1.75rem;font-weight:400;letter-spacing:-0.02em;line-height:1">THEAGENTS</span>
             </div>
             <p class="text-sm opacity-50">Brand presence for the AI era</p>
           </div>
