@@ -4,6 +4,7 @@ from django.db import models
 
 class BrandRegistration(models.Model):
     brand_name = models.CharField(max_length=255)
+    email = models.EmailField(default="youremail@gmail.com")
     website = models.URLField()
     what_you_sell = models.TextField()
     why_interested = models.TextField()
