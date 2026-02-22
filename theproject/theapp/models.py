@@ -7,7 +7,6 @@ class BrandRegistration(models.Model):
     email = models.EmailField(default="youremail@gmail.com")
     website = models.URLField()
     what_you_sell = models.TextField()
-    why_interested = models.TextField()
 
     created_at = models.DateTimeField(auto_now_add=True)
 

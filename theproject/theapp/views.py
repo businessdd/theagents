@@ -18,7 +18,6 @@ def register_brand(request):
             email=request.POST.get("email"),
             website=request.POST.get("website"),
             what_you_sell=request.POST.get("whatYouSell"),
-            why_interested=request.POST.get("whyInterested"),
         )
         return JsonResponse({"success": True})
 
