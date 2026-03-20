@@ -29,11 +29,12 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG")
 
-ALLOWED_HOSTS = [
-    "theagents.space",
-    "www.theagents.space",
-    "https://www.theagents.space",
-]
+ALLOWED_HOSTS = ["*"]
+# ALLOWED_HOSTS = [
+#     "theagents.space",
+#     "www.theagents.space",
+#     "https://www.theagents.space",
+# ]
 
 # Application definition
 
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_celery_results',
     "theapp.apps.TheappConfig",
+    "theapp.analytics.apps.AnalyticsConfig",
     "django_celery_beat"
     
 ]
@@ -58,6 +60,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
 ]
 
 ROOT_URLCONF = 'theproject.urls'
@@ -145,7 +148,7 @@ EMAIL_HOST = 'smtp.gmail.com'  # or your SMTP server
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'hello.chetakai@gmail.com'
-EMAIL_HOST_PASSWORD = '***REMOVED***'
+EMAIL_HOST_PASSWORD = 'pass'
 DEFAULT_FROM_EMAIL = 'hello.chetakai@gmail.com'
 
 

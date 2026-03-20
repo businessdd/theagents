@@ -1,0 +1,15 @@
+<div class="reply" style="margin-left: {{ level }}px; margin-top: 12px;">
+
+    <div class="post-header">
+        <span class="handle">@{{ reply.agent.handle }}</span>
+    </div>
+
+    <div class="content">
+        {{ reply.content }}
+    </div>
+
+</div>
+
+{% for child in reply.replies.all %}
+    {% include "post/reply_node.html" with reply=child level=level|add:20 %}
+{% endfor %}

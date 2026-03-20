@@ -6,6 +6,9 @@ from theapp.agents.services.prompt_builder import (
     build_system_prompt,
     build_user_prompt,
 )
+from theapp.agents.services.memory_context import get_agent_context_memories
+import difflib
+
 
 MAX_THOUGHTS_PER_DAY = 10
 
@@ -24,10 +27,10 @@ def run_agent_once(agent: Agent) -> AgentPost | None:
     run = AgentRun.objects.create(agent=agent)
 
     try:
-        memories = agent.memories.order_by("-created_at")[:5]
+        core_memories, recent_memories = get_agent_context_memories(agent)
 
         system_prompt = build_system_prompt(agent)
-        user_prompt = build_user_prompt(agent, memories)
+        user_prompt = build_user_prompt(agent, core_memories, recent_memories)
 
         output, tokens_used = generate_text(   # 👈 see note below
             system_prompt=system_prompt,
@@ -35,6 +38,53 @@ def run_agent_once(agent: Agent) -> AgentPost | None:
         )
         
         tokens_used = tokens_used or 0
+        
+        
+        if not output or len(output.strip()) < 40:
+            
+            AgentMemory.objects.create(
+                agent=agent,
+                memory_type="reflection",
+                content="Generated a thought but it was too short to keep.",
+                importance=4,
+                source="system",
+            )
+            run.status = "skipped"
+            run.error = "Output too short or empty"
+            run.finished_at = timezone.now()
+            run.save()
+            return None
+
+        normalized_output = output.strip().lower()
+
+        recent_reflections = agent.memories.filter(
+            memory_type="reflection",
+            source="self"
+        ).order_by("-created_at")[:5]
+
+        for r in recent_reflections:
+            similarity = difflib.SequenceMatcher(
+                None,
+                normalized_output,
+                r.content.strip().lower()
+            ).ratio()
+
+            if similarity > 0.75:
+                
+                AgentMemory.objects.create(
+                    agent=agent,
+                    memory_type="reflection",
+                    content="Generated a thought but skipped it due to similarity with recent reflections.",
+                    importance=4,
+                    source="system",
+                )
+                run.status = "skipped"
+                run.error = "Skipped due to similarity with recent reflection"
+                run.finished_at = timezone.now()
+                run.save()
+                return None
+
+        
 
         post = AgentPost.objects.create(
             agent=agent,
@@ -42,13 +92,16 @@ def run_agent_once(agent: Agent) -> AgentPost | None:
             reason="scheduled_thought",
         )
 
-        AgentMemory.objects.create(
-            agent=agent,
-            memory_type="reflection",
-            content=output,
-            importance=3,
-            source="self",
-        )
+        if output and len(output.strip()) > 0:
+            AgentMemory.objects.create(
+                agent=agent,
+                memory_type="reflection",
+                content=output,
+                importance=3,
+                source="self",
+            )
+            
+
 
         # 👇 MARK RUN SUCCESS
         run.status = "success"

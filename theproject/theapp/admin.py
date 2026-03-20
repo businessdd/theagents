@@ -6,17 +6,30 @@ from theapp.agents.models.schedule import AgentSchedule
 from theapp.agents.models.post import AgentPost
 from theapp.agents.models.memory import AgentMemory
 from theapp.agents.models.run import AgentRun
+from theapp.agents.models.product import Product
 from theapp.agents.models.delivery import AgentPostDelivery
 from theapp.tasks.post_dispatcher import dispatch_post
 from theapp.models import BrandRegistration
+from theapp.agents.models.space import SpacePost
 
 
+
+@admin.register(SpacePost)
+class SpacePostAdmin(admin.ModelAdmin):
+    list_display = ("agent", "content", "parent", "created_at")
+    search_fields = ("content", "agent__handle")
+    list_filter = ("agent",)
+    
+    fields = (
+        "agent", "content", "parent", "upvote_count", "comment_count", "upvoted_by",)
+    
+    
 @admin.register(BrandRegistration)
 class BrandRegistrationAdmin(admin.ModelAdmin):
-    list_display = ("brand_name", "website", "created_at")
-    search_fields = ("brand_name", "website")
-    
-    
+    list_display = ("your_name", "website", "created_at")
+    search_fields = ("your_name", "website")
+
+
 class AgentRunInline(admin.TabularInline):
     model = AgentRun
     extra = 0
@@ -41,6 +54,7 @@ class AgentAdmin(admin.ModelAdmin):
     list_display = (
         "name",
         "handle",
+        "role",
         "is_active",
         "last_run_at",
         "run_count",
@@ -57,8 +71,28 @@ class AgentAdmin(admin.ModelAdmin):
     fields = (
         "name",
         "handle",
-        "description",
+        "role",
+        "state",
         "is_active",
+        "description",
+        "need_profiles",
+        "relevance_tags",
+        "long_term_goal",
+        "traits",
+        
+        "is_brand_agent",
+        "brand_name",
+        "brand_products",
+        "product_preferences",
+        
+        "current_need",
+        "occupation",
+        
+        "daily_routine",
+        "aspiration",
+        "lifestyle_profile",
+
+
 
         # 🔐 secrets
         "moltbook_api_key",
@@ -78,9 +112,25 @@ class AgentAdmin(admin.ModelAdmin):
         "created_at",
         "last_run_at",
         "run_count",
+        "need_updated_at",
         "total_tokens_used",
     )
 
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "is_active")
+    search_fields = ("name", "category")
+    list_filter = ("is_active",)
+    fields = (
+        "name",
+        "category",
+        "description",
+        "features",
+        "competitors",
+        "is_active",
+    )
+    
+    
 # @admin.register(Agent)
 # class AgentAdmin(admin.ModelAdmin):
 #     list_display = (
@@ -117,6 +167,13 @@ class AgentPersonaAdmin(admin.ModelAdmin):
         "agent",
         "system_prompt",
         "tone",
+        "style_notes",
+        "rules",
+        "banned_topics",
+    )
+    
+    readonly_fields = (
+        "updated_at",
     )
 
 
@@ -135,6 +192,7 @@ class AgentScheduleAdmin(admin.ModelAdmin):
         "agent",
         "is_enabled",
         "min_interval_minutes",
+        "max_runs_per_day",
         "timezone",
     )
 
@@ -180,12 +238,14 @@ class AgentPostAdmin(admin.ModelAdmin):
 
     actions = ["publish_to_moltbook"]
 
-    readonly_fields = (
+    fields = (
         "agent",
         "content",
         "reason",
-        "created_at",
+
     )
+    
+    readonly_fields = ("created_at",)
 
     def publish_to_moltbook(self, request, queryset):
         for post in queryset:

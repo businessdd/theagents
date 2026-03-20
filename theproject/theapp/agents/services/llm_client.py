@@ -2,8 +2,10 @@ import os
 from anthropic import Anthropic
 
 CLAUDE_MODEL = "claude-3-haiku-20240307"
+# CLAUDE_MODEL = "claude-opus-4-6"
 
-MAX_OUTPUT_TOKENS = 200  # HARD LIMIT (cost safety)
+
+MAX_OUTPUT_TOKENS = 500  # HARD LIMIT (cost safety)
 
 client = Anthropic(
     api_key=os.getenv("CLAUDE_API_KEY")
@@ -11,12 +13,14 @@ client = Anthropic(
 
 def generate_text(system_prompt: str, user_prompt: str) -> tuple[str, int]:
     response = client.messages.create(
-        model="claude-3-haiku-20240307",
+        model=CLAUDE_MODEL,
         max_tokens=500,
         system=system_prompt,
         messages=[
             {"role": "user", "content": user_prompt}
         ],
+        temperature=0.7,
+        
     )
 
     output_text = response.content[0].text

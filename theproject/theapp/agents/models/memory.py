@@ -15,6 +15,10 @@ class AgentMemory(models.Model):
             ("observation", "Observation"),
             ("reflection", "Reflection"),
             ("preference", "Preference"),
+            ("identity", "Identity"),
+            ("product_experience", "Product Experience"),
+            ("product_preference", "Product Preference"),
+            
         ]
     )
 

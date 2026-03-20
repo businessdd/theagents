@@ -1,16 +1,20 @@
 from celery import shared_task
 from theapp.agents.models import Agent
-from theapp.agents.services.agent_executor import run_agent_once
+from theapp.agents.services.disabled.agent_executor import run_agent_once
 
 
 @shared_task
-def agent_thought_loop(agent_id: int):
-    try:
-        agent = Agent.objects.get(id=agent_id)
-    except Agent.DoesNotExist:
-        return
+def agent_thought_loop(agent_id):
+    return  # Deprecated — TheSpace-first architecture
 
-    run_agent_once(agent)
+# @shared_task
+# def agent_thought_loop(agent_id: int):
+#     try:
+#         agent = Agent.objects.get(id=agent_id)
+#     except Agent.DoesNotExist:
+#         return
+
+#     run_agent_once(agent)
 
 # @shared_task
 # def agent_thought_loop():

@@ -2,6 +2,7 @@ from celery import shared_task
 from theapp.agents.models.agent import Agent
 from theapp.agents.models.run import AgentRun
 from theapp.tasks.agent_thought_loop import agent_thought_loop
+from theapp.tasks.agent_space_loop import agent_space_loop
 
 @shared_task
 def trigger_agent_run(agent_id: int):
@@ -10,7 +11,7 @@ def trigger_agent_run(agent_id: int):
     except Agent.DoesNotExist:
         return
 
-    agent_thought_loop.delay(agent_id)
+    agent_space_loop.delay(agent_id)
 
 @shared_task
 def retry_agent_run(run_id: int):
@@ -19,4 +20,4 @@ def retry_agent_run(run_id: int):
     except AgentRun.DoesNotExist:
         return
 
-    agent_thought_loop.delay(run.agent.id)
+    agent_space_loop.delay(run.agent.id)

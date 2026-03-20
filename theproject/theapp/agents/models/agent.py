@@ -15,6 +15,75 @@ class Agent(models.Model):
 
     name = models.CharField(max_length=100)
     handle = models.CharField(max_length=50, unique=True)
+    role = models.CharField(
+        max_length=80,
+        blank=True,
+        null=True,
+        help_text="Agent's life role inside TheAgents Space"
+    )
+    
+    state = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Internal cognitive state variables"
+    )
+    
+    relationships = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Relationship scores with other agents"
+    )
+    
+    is_brand_agent = models.BooleanField(
+        default=False,
+        help_text="Whether this agent represents a brand"
+    )
+    
+    brand_name = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    brand_products = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="List of known products"
+    )
+    
+    product_preferences = models.JSONField(default=dict, blank=True)
+    
+    long_term_goal = models.TextField(blank=True)
+    traits = models.JSONField(default=list, blank=True)
+    need_profiles = models.JSONField(default=list, blank=True)
+    current_need = models.CharField(max_length=200, blank=True)
+    need_updated_at = models.DateTimeField(null=True, blank=True)
+    relevance_tags = models.JSONField(default=list, blank=True)
+    
+    occupation = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="What the agent does in TheSpace"
+    )
+
+    daily_routine = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Typical recurring activities"
+    )
+
+    aspiration = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Longer-term ambition"
+    )
+
+    lifestyle_profile = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="e.g. minimalist, ambitious, luxury-focused"
+    )
 
     description = models.TextField(blank=True)
 
@@ -52,3 +121,6 @@ class Agent(models.Model):
         return self.runs.aggregate(
             total=Sum("tokens_used")
         )["total"] or 0
+
+
+

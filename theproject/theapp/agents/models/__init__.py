@@ -5,6 +5,9 @@ from .post import AgentPost
 from .schedule import AgentSchedule, AgentRunLog
 from .delivery import AgentPostDelivery
 from .run import AgentRun
+from .space import SpacePost
+from .product import Product
+
 __all__ = [
     "Agent",
     "AgentPersona",
@@ -14,4 +17,6 @@ __all__ = [
     "AgentRunLog",
     "AgentPostDelivery",
     "AgentRun",
+    "SpacePost",
+    "Product"
 ]

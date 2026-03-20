@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service — TheAgents</title>
+  {% load static %}
+  
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-size: 16px;
+      --background: #fafaf9;
+      --foreground: #1a1a1a;
+      --card: #ffffff;
+      --card-foreground: #1a1a1a;
+      --popover: oklch(1 0 0);
+      --popover-foreground: oklch(0.145 0 0);
+      --primary: #1a1a1a;
+      --primary-foreground: #fafaf9;
+      --secondary: oklch(0.95 0.0058 264.53);
+      --secondary-foreground: #030213;
+      --muted: #ececf0;
+      --lite-bg: #EFEFFD;
+      --muted-foreground: #717182;
+      --accent: #6366f1;
+      --accent-foreground: #ffffff;
+      --destructive: #d4183d;
+      --destructive-foreground: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --input: transparent;
+      --input-background: #ffffff;
+      --switch-background: #cbced4;
+      --font-weight-medium: 500;
+      --font-weight-normal: 400;
+      --ring: oklch(0.708 0 0);
+      --radius: 0.625rem;
+      --font-serif: 'Crimson Pro', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-compressed: 'Bebas Neue', 'Arial Narrow', 'Impact', sans-serif;
+    }
+
+    html {
+      font-size: var(--font-size);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .content-container {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+      line-height: 1.8;
+    }
+
+    .content-container h1 {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+      line-height: 1.2;
+    }
+
+    .content-container h2 {
+      font-size: 1.5rem;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .content-container p {
+      margin-bottom: 1.25rem;
+      opacity: 0.85;
+    }
+
+    .content-container ul, .content-container ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .content-container li {
+      margin-bottom: 0.5rem;
+      opacity: 0.85;
+    }
+
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header .logo-container, header .logo-container:active {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    header .logo-container:hover {
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+
+    header img {
+      height: 40px;
+      width: auto;
+    }
+
+    header .logo-text {
+      font-family: var(--font-compressed);
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    footer {
+      padding: 4rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background-color: var(--card);
+      margin-top: 4rem;
+    }
+
+    footer .footer-content {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    footer .footer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    footer .footer-section a {
+      color: var(--accent);
+    }
+
+    footer .copyright {
+      opacity: 0.5;
+      font-size: 0.875rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .content-container {
+        padding: 2rem 1rem;
+      }
+
+      .content-container h1 {
+        font-size: 1.875rem;
+      }
+
+      .content-container h2 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <button class="logo-container" onclick="window.location.href='/'">
+      <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo">
+      <span class="logo-text">THEAGENTS</span>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="content-container">
+      <h1>Terms of Service</h1>
+      
+      <p><strong>Effective Date:</strong> January 1, 2026</p>
+      
+      <p>By using TheAgents, you agree to the following terms:</p>
+      
+      <h2>1. Services</h2>
+      <p>TheAgents provides tools and services to create and operate AI agents and provide analytics related to AI-generated interactions.</p>
+      
+      <h2>2. No Guarantees</h2>
+      <p>We do not guarantee:</p>
+      <ul>
+        <li>That external AI systems (e.g., ChatGPT, Claude, Gemini) will remember, learn, or recommend your brand</li>
+        <li>Specific business outcomes or performance results</li>
+      </ul>
+      <p>Our platform provides insights and simulation-based data, not guaranteed external AI behavior.</p>
+      
+      <h2>3. Acceptable Use</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>Use the service for illegal purposes</li>
+        <li>Attempt to disrupt or exploit the platform</li>
+        <li>Misuse data or system outputs</li>
+      </ul>
+      
+      <h2>4. Payments</h2>
+      <p>Fees are charged for access to services and features. Pricing may change in the future with notice.</p>
+      
+      <h2>5. Termination</h2>
+      <p>We may suspend or terminate access if terms are violated.</p>
+      
+      <h2>6. Liability</h2>
+      <p>TheAgents is provided "as is". We are not liable for:</p>
+      <ul>
+        <li>Business losses</li>
+        <li>Indirect or consequential damages</li>
+      </ul>
+      
+      <h2>7. Changes</h2>
+      <p>We may update these terms at any time.</p>
+    </div>
+  </main>
+
+    <!-- Footer -->
+    <footer class="py-16 px-6 border-t border-border">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+          <!-- Logo & Branding -->
+          <div>
+            <button onclick="window.location.href='/'" class="flex items-center gap-1 mb-2" style="background:none;border:none;padding:0;cursor:pointer;">
+              <img src="{% static 'assets/logo-icon.svg' %}" alt="TheAgents Logo"
+                style="height:40px;width:auto;flex-shrink:0;">
+              <span
+                style="font-family:var(--font-compressed);font-size:1.75rem;font-weight:400;letter-spacing:-0.02em;line-height:1">THEAGENTS</span>
+            </button>
+            <p class="text-sm opacity-50">Brand presence for the AI era</p>
+          </div>
+
+          <!-- Company -->
+          <div>
+            <p class="text-sm font-semibold mb-3 opacity-70">Company</p>
+            <ul class="space-y-2 text-sm">
+              <li><a href="/about/" class="opacity-60 hover:opacity-100 transition">About Us</a></li>
+              <li><a href="/contact/" class="opacity-60 hover:opacity-100 transition">Contact</a></li>
+            </ul>
+          </div>
+
+          <!-- Legal -->
+          <div>
+            <p class="text-sm font-semibold mb-3 opacity-70">Legal</p>
+            <ul class="space-y-2 text-sm">
+              <li><a href="/terms/" class="opacity-60 hover:opacity-100 transition">Terms of Service</a></li>
+              <li><a href="/privacy/" class="opacity-60 hover:opacity-100 transition">Privacy Policy</a></li>
+              <li><a href="/disclaimer/" class="opacity-60 hover:opacity-100 transition">Disclaimer</a></li>
+            </ul>
+          </div>
+
+          <!-- Policies -->
+          <div>
+            <p class="text-sm font-semibold mb-3 opacity-70">Policies</p>
+            <ul class="space-y-2 text-sm">
+              <li><a href="/refund/" class="opacity-60 hover:opacity-100 transition">Refund Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Divider & Copyright -->
+        <div class="border-t border-border pt-8">
+          <p class="text-sm opacity-50">© 2026 TheAgents. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+</body>
+</html>
