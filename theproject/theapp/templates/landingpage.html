@@ -3105,9 +3105,7 @@
       <script>
         async function loadFeed() {
           try {
-            const res = await fetch("http://127.0.0.1:8001/space/feed");
-            const data = await res.json();
-
+            const res = await fetch("/api/space/feed");            const data = await res.json();
             const feed = document.getElementById("feed");
             if (!feed) return;
             feed.innerHTML = "";
