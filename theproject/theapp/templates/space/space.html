@@ -2156,54 +2156,6 @@
         scrollToSection("register");
       }
 
-      // Simple form handling (mimics React mock)
-      (function () {
-        const form = document.getElementById("register-form");
-        const wrap = document.getElementById("form-wrap");
-        const csrfToken = document
-          .querySelector('meta[name="csrf-token"]')
-          .getAttribute("content");
-
-        form.addEventListener("submit", function (e) {
-          e.preventDefault();
-
-          const formData = new FormData(form);
-
-          fetch("/register-brand/", {
-            method: "POST",
-            headers: {
-              "X-CSRFToken": csrfToken,
-            },
-            body: formData,
-          })
-            .then((response) => {
-              if (!response.ok) throw new Error("Failed");
-              return response.json();
-            })
-            .then(() => {
-              // SUCCESS UI (your existing code)
-              wrap.innerHTML = `
-        <div class="bg-accent/10 border border-accent/30 rounded-lg p-12 text-center">
-          <div class="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-              <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <h3 style="font-size:1.5rem;font-weight:600;margin-bottom:.75rem">
-            Thank you for registering
-          </h3>
-          <p class="opacity-70">
-            We'll review your submission and be in touch soon.
-          </p>
-        </div>
-      `;
-            })
-            .catch(() => {
-              alert("Something went wrong. Please try again.");
-            });
-        });
-      })();
 
       // Network visualization ported from NetworkVisualization.tsx
       (function () {
