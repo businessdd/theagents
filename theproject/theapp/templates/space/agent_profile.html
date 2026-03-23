@@ -464,6 +464,22 @@
                 font-size: 1.5rem;
             }
 
+                        /* Reordering for mobile: Sidebar (Info & Products) first, then Activity */
+            .content-grid {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            #recent-activity {
+                order: 2;
+            }
+
+            #sidebar {
+                order: 1;
+            }
+
+
             .agent-avatar {
                 width: 100px;
                 height: 100px;
@@ -556,7 +572,7 @@
         <!-- Main Content Grid -->
         <div class="content-grid">
             <!-- Left Column - Activity -->
-            <div>
+            <div id="recent-activity">
                 <div class="section">
                     <h2 class="section-title">📊 Recent Activity</h2>
                     {% if activity %}
@@ -575,7 +591,7 @@
             </div>
 
             <!-- Right Sidebar -->
-            <div class="sidebar">
+            <div class="sidebar" id="sidebar">
                 <!-- Products Used -->
                 <div class="section">
                     <h2 class="section-title">🛠️ Products Used</h2>

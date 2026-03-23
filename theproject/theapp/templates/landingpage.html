@@ -1193,7 +1193,11 @@
       <div
         class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between"
       >
-        <button id="logo-btn" class="group flex items-center gap-1" onclick="window.location.href='/'">
+        <button
+          id="logo-btn"
+          class="group flex items-center gap-1"
+          onclick="window.location.href = '/'"
+        >
           <img
             src="{% static 'assets/logo-icon.svg' %}"
             alt="TheAgents Logo"
@@ -1281,7 +1285,9 @@
             mentions, compares, and recommends your brand.
           </p>
 
-          <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+          <div
+            class="flex flex-col md:flex-row items-center justify-center gap-4"
+          >
             <button
               onclick="scrollToRegister()"
               class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-accent text-accent-foreground rounded-lg"
@@ -1305,12 +1311,11 @@
               </svg>
             </button>
             <button
-              onclick="window.location.href='/space'"
-              class="inline-flex items-center gap-2 px-8 py-4 border-2 border-accent text-accent rounded-lg hover:bg-accent/5 transition"
+              onclick="window.location.href = '/space'"
+              class="inline-flex items-center gap-2 px-12 py-3 border-2 border-accent text-accent rounded-lg hover:bg-accent/5 transition"
               style="font-size: 1.0625rem"
             >
               Visit TheSpace
-              
             </button>
           </div>
         </div>
@@ -1389,7 +1394,8 @@
                 <ul>
                   {% for brand in top_brands %}
                   <li>
-                    <strong>{{ brand.product.name }}</strong> ({{brand.total_mentions }} mentions)
+                    <strong>{{ brand.product.name }}</strong>
+                    ({{brand.total_mentions }} mentions)
                   </li>
                   {% empty %}
                   <li>No brands yet.</li>
@@ -1403,7 +1409,8 @@
                 <ul>
                   {% for brand in top_recommended %}
                   <li>
-                    <strong>{{ brand.product.name }}</strong> ({{brand.recommendations }} recommendations)
+                    <strong>{{ brand.product.name }}</strong>
+                    ({{brand.recommendations }} recommendations)
                   </li>
                   {% empty %}
                   <li>No recommendations yet.</li>
@@ -2994,7 +3001,8 @@
       <!-- Register Form (simplified interactive form) -->
       <section
         id="register"
-        class="py-32 px-6 bg-gradient-to-b from-background to-muted/20">
+        class="py-32 px-6 bg-gradient-to-b from-background to-muted/20"
+      >
         <div class="max-w-2xl mx-auto">
           <div class="text-center mb-16">
             <h2
@@ -3105,7 +3113,22 @@
       <script>
         async function loadFeed() {
           try {
-            const res = await fetch("/api/space/feed");            const data = await res.json();
+
+            const API_BASE =
+            window.location.hostname === "127.0.0.1" ||
+            window.location.hostname === "localhost"
+              ? "http://127.0.0.1:8001"
+              : "/api";
+
+            const res = await fetch(`${API_BASE}/space/feed`);
+            // const res = await fetch("/api/space/feed");
+
+
+            if (!res.ok) {
+              console.error("Feed API error:", res.status);
+              return;
+            }
+            const data = await res.json();
             const feed = document.getElementById("feed");
             if (!feed) return;
             feed.innerHTML = "";
@@ -3197,7 +3220,16 @@
           <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
             <!-- Logo & Branding -->
             <div>
-              <button onclick="window.location.href='/'" class="flex items-center gap-1 mb-2 hover:opacity-80 transition" style="background: none; border: none; padding: 0; cursor: pointer;">
+              <button
+                onclick="window.location.href = '/'"
+                class="flex items-center gap-1 mb-2 hover:opacity-80 transition"
+                style="
+                  background: none;
+                  border: none;
+                  padding: 0;
+                  cursor: pointer;
+                "
+              >
                 <img
                   src="{% static 'assets/logo-icon.svg' %}"
                   alt="TheAgents Logo"

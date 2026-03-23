@@ -12,13 +12,21 @@ source /var/www/theagents.dyrodev.com/globalenv/bin/activate
 sudo systemctl daemon-reexec
 sudo systemctl restart theagents-celery-worker
 
+sudo systemctl daemon-reexec
+sudo systemctl daemon-reload
+
+sudo systemctl start theagents-fastapi
+sudo systemctl enable theagents-fastapi
 
 sudo systemctl restart theagents-gunicorn
+sudo systemctl restart theagents-celery-worker
+sudo systemctl restart theagents-fastapi
 sudo systemctl restart theagents-celery-beat
 sudo systemctl restart nginx
 
 sudo systemctl status theagents-gunicorn
 sudo systemctl status theagents-celery-worker
+sudo systemctl status theagents-fastapi
 sudo systemctl status theagents-celery-beat
 sudo systemctl status nginx
 
