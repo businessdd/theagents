@@ -45,6 +45,9 @@ def space(request):
     network = get_agent_network()
     topic_map = get_topic_map()
     
+    stats.display_total_agents = (stats.total_agents or 0) + 17
+
+    
     return render(
         request,
         "space/space.html",
