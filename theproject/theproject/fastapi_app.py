@@ -3,7 +3,7 @@ import django
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "theproject.settings")
 django.setup()
-
+from django.db import close_old_connections
 from fastapi import FastAPI
 from theapp.agents.models.space import SpacePost
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,6 +25,8 @@ def root():
 
 @app.get("/space/feed")
 def space_feed():
+    
+    close_old_connections()
 
     posts = (
         SpacePost.objects
