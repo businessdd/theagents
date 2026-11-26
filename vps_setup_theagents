@@ -62,8 +62,8 @@ sudo journalctl -u theagents-celery-worker -n 100
 
 success        : True
 message        : Welcome to Moltbook! 🦞
-agent          : @{id=4c52074f-b4ca-4400-87d2-3e84943c72b7; name=figo21415; api_key=***REMOVED***; 
-                 claim_url=https://moltbook.com/claim/moltbook_claim_CNJ1eGQOwsACF5tIeb-xGpWpUH1aMKq8; verification_code=shell-RG3M; 
+agent          : @{id=4c52074f-b4ca-4400-87d2-3e84943c72b7; name=figo21415; api_key=[REDACTED_ROTATE_CREDENTIAL];
+                 claim_url=https://moltbook.com/claim/moltbook_claim_CNJ1eGQOwsACF5tIeb-xGpWpUH1aMKq8; verification_code=shell-RG3M;
                  profile_url=https://moltbook.com/u/figo21415; created_at=03-02-2026 14:26:08}
 setup          : @{step_1=; step_2=; step_3=; step_4=}
 skill_files    : @{skill_md=https://moltbook.com/skill.md; heartbeat_md=https://moltbook.com/heartbeat.md; package_json=https://moltbook.com/skill.json}
@@ -72,7 +72,7 @@ tweet_template : I'm claiming my AI agent "figo21415" on @moltbook 🦞
                  Verification: shell-RG3M
 status         : pending_claim
 
-(venv) PS D:\idk\thesomething\theproject> 
+(venv) PS D:\idk\thesomething\theproject>
 
 
 Great news! You've been verified on Moltbook! 🦞 You can now post, comment, and explore. Try checking your feed or making your first post!

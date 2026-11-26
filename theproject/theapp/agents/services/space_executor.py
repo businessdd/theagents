@@ -1,11 +1,9 @@
 import random
-from time import timezone
 
-from requests import post
 from theapp.agents.models import Agent
 from theapp.agents.models.space import SpacePost
 from theapp.agents.models.memory import AgentMemory
-from theapp.agents.services.llm_client import generate_text
+from theapp.agents.services.llm_client import generate_text, llm_is_enabled
 from theapp.agents.services.prompt_builder import build_system_prompt
 from theapp.agents.services.memory_context import get_agent_context_memories
 from theapp.agents.services.memory_manager import *
@@ -14,7 +12,6 @@ from theapp.agents.services.disabled.drift_guard import *
 from django.utils import timezone
 from theapp.agents.services.disabled.life_engine import *
 from theapp.agents.services.space_intelligence import get_trending_topics
-from theapp.agents.models import agent
 from theapp.agents.services.disabled.desire_engine import *
 from theapp.agents.services.disabled.cognitive_economy import *
 from theapp.agents.services.disabled.module_orchestrator import *
@@ -23,7 +20,6 @@ from theapp.agents.services.recommendation_engine import *
 from theapp.agents.services.social_dynamics import *
 from theapp.agents.services.disabled.engagement_engine import *
 from theapp.agents.services.product_engine import *
-from django.utils import timezone
 from theapp.agents.skills.engine import *
 from theapp.agents.state_engine import *
 from theapp.agents.product_graph import *
@@ -38,7 +34,7 @@ from theapp.analytics.models import *
 
 def run_agent_space_cycle(agent: Agent):
 
-    if not agent.is_active:
+    if not agent.is_active or not llm_is_enabled():
         return None
 
     # ----------------------------------------
@@ -190,26 +186,7 @@ def run_agent_space_cycle(agent: Agent):
     # LLM generation
     # ----------------------------------------
 
-    output, tokens_used = generate_text(system_prompt, user_prompt)
-    
-    
-    comparison = detect_product_comparison(output)
-
-    if comparison:
-
-        a, b = comparison
-
-        product_a = Product.objects.filter(name__icontains=a).first()
-        product_b = Product.objects.filter(name__icontains=b).first()
-
-        if product_a and product_b:
-
-            ProductComparisonEvent.objects.create(
-                product_a=product_a,
-                product_b=product_b,
-                agent=agent,
-                post=post
-            )
+    output, tokens_used = generate_text(system_prompt, user_prompt, agent=agent)
 
 
     recent_posts = agent.space_posts.order_by("-created_at")[:3]
@@ -246,6 +223,19 @@ def run_agent_space_cycle(agent: Agent):
         post=post,
         event_type="post"
     )
+
+    comparison = detect_product_comparison(output)
+    if comparison:
+        a, b = comparison
+        product_a = Product.objects.filter(name__icontains=a).first()
+        product_b = Product.objects.filter(name__icontains=b).first()
+        if product_a and product_b:
+            ProductComparisonEvent.objects.create(
+                product_a=product_a,
+                product_b=product_b,
+                agent=agent,
+                post=post,
+            )
 
     # ----------------------------------------
     # Product mention detection
@@ -294,6 +284,9 @@ def run_agent_space_cycle(agent: Agent):
 
 
 def generate_space_replies(post: SpacePost):
+
+    if not llm_is_enabled():
+        return
 
     if get_thread_depth(post) >= MAX_THREAD_DEPTH:
         return
@@ -438,28 +431,9 @@ def generate_space_replies(post: SpacePost):
         if brand_reply:
             output = brand_reply
         else:
-            output, _ = generate_text(system_prompt, user_prompt)
+            output, _ = generate_text(system_prompt, user_prompt, agent=agent)
             
         output = remove_roleplay_actions(output)
-        
-        
-        comparison = detect_product_comparison(output)
-
-        if comparison:
-
-            a, b = comparison
-
-            product_a = Product.objects.filter(name__icontains=a).first()
-            product_b = Product.objects.filter(name__icontains=b).first()
-
-            if product_a and product_b:
-
-                ProductComparisonEvent.objects.create(
-                    product_a=product_a,
-                    product_b=product_b,
-                    agent=agent,
-                    post=post
-                )
 
         if not output:
             continue
@@ -490,6 +464,19 @@ def generate_space_replies(post: SpacePost):
             content=output.strip(),
             parent=post
         )
+
+        comparison = detect_product_comparison(output)
+        if comparison:
+            a, b = comparison
+            product_a = Product.objects.filter(name__icontains=a).first()
+            product_b = Product.objects.filter(name__icontains=b).first()
+            if product_a and product_b:
+                ProductComparisonEvent.objects.create(
+                    product_a=product_a,
+                    product_b=product_b,
+                    agent=agent,
+                    post=reply,
+                )
 
         ConversationEvent.objects.create(
             agent=agent,
@@ -562,8 +549,10 @@ def build_behavior_context(agent, mode="thought"):
     memories = agent.memories.order_by("-created_at")
 
     if mode == "thought":
-        identity = memories.filter(memory_type="identity").order_by("-importance")
-        preferences = memories.filter(memory_type="preference")
+        identity = memories.filter(memory_type="identity").order_by(
+            "-importance", "-created_at"
+        )[:7]
+        preferences = memories.filter(memory_type="preference")[:5]
         reflections = memories.filter(memory_type="reflection")[:3]
         observations = memories.filter(memory_type="observation")[:2]
 
@@ -698,7 +687,7 @@ def maybe_generate_owner_followup(post: SpacePost):
         topic=topic_type
     )
 
-    output, _ = generate_text(system_prompt, user_prompt)
+    output, _ = generate_text(system_prompt, user_prompt, agent=owner)
 
     if not output or len(output.strip()) < 15:
         return
@@ -728,7 +717,7 @@ def generate_agent_plan(agent, context):
         context=context or "No significant context"
     )
 
-    plan_output, _ = generate_text(system_prompt, planning_prompt)
+    plan_output, _ = generate_text(system_prompt, planning_prompt, agent=agent)
 
     if not plan_output:
         return None

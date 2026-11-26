@@ -1,5 +1,6 @@
 import os
 import django
+from django.conf import settings
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "theproject.settings")
 django.setup()
@@ -12,9 +13,9 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # MVP खुला
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=settings.FASTAPI_ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET"],
     allow_headers=["*"],
 )
 

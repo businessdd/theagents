@@ -4,7 +4,7 @@ from .memory import AgentMemory
 from .post import AgentPost
 from .schedule import AgentSchedule, AgentRunLog
 from .delivery import AgentPostDelivery
-from .run import AgentRun
+from .run import AgentRun, LLMUsage
 from .space import SpacePost
 from .product import Product
 
@@ -17,6 +17,7 @@ __all__ = [
     "AgentRunLog",
     "AgentPostDelivery",
     "AgentRun",
+    "LLMUsage",
     "SpacePost",
     "Product"
 ]

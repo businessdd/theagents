@@ -10,26 +10,74 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-import os
 from pathlib import Path
+import os
+import sys
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-load_dotenv()
-
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+_test_invocation = (
+    "test" in sys.argv
+    or "pytest" in Path(sys.argv[0]).name.lower()
+    or os.getenv("THEAGENTS_TESTING", "").strip().lower() in {"1", "true", "yes"}
+)
+if not _test_invocation:
+    load_dotenv(BASE_DIR / ".env")
 
+DJANGO_ENV = os.getenv("DJANGO_ENV", "development").strip().lower()
+IS_PRODUCTION = DJANGO_ENV == "production" and not _test_invocation
+DEBUG = True if _test_invocation else os.getenv(
+    "DEBUG", "False" if IS_PRODUCTION else "True"
+).strip().lower() in {"1", "true", "yes", "on"}
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+configured_secret = (
+    os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY", "")
+).strip()
+if not configured_secret and (IS_PRODUCTION or not DEBUG):
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured when DEBUG is disabled.")
+SECRET_KEY = configured_secret or "development-only-key-do-not-use-in-production"
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '***REMOVED***'
+if IS_PRODUCTION and DEBUG:
+    raise ImproperlyConfigured("DEBUG must be disabled in production.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "False") == "True"
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver" if not IS_PRODUCTION else "").split(",")
+    if host.strip()
+]
+if IS_PRODUCTION and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("Production ALLOWED_HOSTS must list explicit host names.")
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()]
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True" if IS_PRODUCTION else "False").strip().lower() in {"1", "true", "yes", "on"}
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "31536000" if IS_PRODUCTION else "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = IS_PRODUCTION
+SECURE_HSTS_PRELOAD = False
+
+LLM_ENABLED = not _test_invocation and os.getenv(
+    "LLM_ENABLED", "False"
+).strip().lower() in {"1", "true", "yes", "on"}
+LLM_MAX_REQUESTS_PER_DAY = int(os.getenv("LLM_MAX_REQUESTS_PER_DAY", "25"))
+LLM_MAX_CALLS_PER_AGENT_PER_DAY = int(os.getenv("LLM_MAX_CALLS_PER_AGENT_PER_DAY", "5"))
+LLM_MAX_OUTPUT_TOKENS = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "500"))
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-3-haiku-20240307")
+AGENT_SCHEDULER_ENABLED = not _test_invocation and os.getenv(
+    "AGENT_SCHEDULER_ENABLED", "False"
+).strip().lower() in {"1", "true", "yes", "on"}
+MOLTBOOK_PUBLISHING_ENABLED = not _test_invocation and os.getenv(
+    "MOLTBOOK_PUBLISHING_ENABLED", "False"
+).strip().lower() in {"1", "true", "yes", "on"}
+
+FASTAPI_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("FASTAPI_ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")
+    if origin.strip()
+]
 
 # Application definition
 
@@ -81,16 +129,49 @@ WSGI_APPLICATION = 'theproject.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv("DB_NAME"),
-        'USER': os.getenv("DB_USER"),
-        'PASSWORD': os.getenv("DB_PASSWORD"),
-        'HOST': os.getenv("DB_HOST"),
-        'PORT': os.getenv("DB_PORT"),
+DB_ENGINE = os.getenv("DB_ENGINE", "postgresql" if IS_PRODUCTION else "sqlite").strip().lower()
+DB_NAME = os.getenv("DB_NAME", "").strip()
+if IS_PRODUCTION and DB_ENGINE != "postgresql":
+    raise ImproperlyConfigured("Production requires PostgreSQL configuration.")
+
+if _test_invocation:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
     }
-}
+elif DB_ENGINE == "postgresql":
+    if not DB_NAME:
+        raise ImproperlyConfigured(
+            "DB_NAME is required when DB_ENGINE is postgresql."
+        )
+    required_db_settings = ("DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT")
+    missing_db_settings = [name for name in required_db_settings if not os.getenv(name)]
+    if IS_PRODUCTION and missing_db_settings:
+        raise ImproperlyConfigured(
+            "Production database configuration is incomplete: "
+            + ", ".join(missing_db_settings)
+        )
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": DB_NAME,
+            "USER": os.getenv("DB_USER", ""),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+        }
+    }
+elif DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
+    raise ImproperlyConfigured("DB_ENGINE must be sqlite or postgresql.")
 
 
 # Password validation
@@ -133,21 +214,37 @@ STATIC_URL = 'static/'
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
-]
+STATIC_DIR = BASE_DIR / "static"
+STATICFILES_DIRS = [STATIC_DIR] if STATIC_DIR.is_dir() else []
 
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'  # or your SMTP server
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'hello.chetakai@gmail.com'
-EMAIL_HOST_PASSWORD = 'pass'
-DEFAULT_FROM_EMAIL = 'hello.chetakai@gmail.com'
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() in {
+    "1", "true", "yes", "on"
+}
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "webmaster@localhost")
 
 
-CELERY_BROKER_URL = os.getenv("REDIS_URL")
+CELERY_BROKER_ENABLED = not _test_invocation and os.getenv(
+    "CELERY_BROKER_ENABLED", "False"
+).strip().lower() in {"1", "true", "yes", "on"}
+if CELERY_BROKER_ENABLED and not os.getenv("REDIS_URL", "").strip():
+    raise ImproperlyConfigured(
+        "REDIS_URL is required when CELERY_BROKER_ENABLED is true."
+    )
+if IS_PRODUCTION and AGENT_SCHEDULER_ENABLED and not CELERY_BROKER_ENABLED:
+    raise ImproperlyConfigured(
+        "AGENT_SCHEDULER_ENABLED requires CELERY_BROKER_ENABLED in production."
+    )
+CELERY_BROKER_URL = (
+    os.getenv("REDIS_URL") if CELERY_BROKER_ENABLED else "memory://"
+)
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"

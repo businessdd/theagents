@@ -30,3 +30,13 @@ class AgentRun(models.Model):
         if self.finished_at:
             return (self.finished_at - self.started_at).total_seconds()
         return None
+
+
+class LLMUsage(models.Model):
+    """Global request counter used to serialize daily LLM budget checks."""
+
+    day = models.DateField(unique=True)
+    request_count = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"LLM requests on {self.day}: {self.request_count}"

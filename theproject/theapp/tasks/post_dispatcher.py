@@ -1,12 +1,15 @@
-import traceback
 from celery import shared_task
 from django.db import connection
+from django.conf import settings
 from theapp.agents.models.delivery import AgentPostDelivery
 from theapp.adapters.moltbook import MoltbookAdapter
 from theapp.agents.models import *
 
 @shared_task
 def dispatch_post(post_id, platform):
+    if not settings.MOLTBOOK_PUBLISHING_ENABLED:
+        raise RuntimeError("Moltbook publishing is disabled by configuration.")
+
     post = AgentPost.objects.get(id=post_id)
 
     if platform != "moltbook":
@@ -43,14 +46,15 @@ def dispatch_post(post_id, platform):
             source="system",
         )
 
-    except Exception as e:
+    except Exception as exc:
         delivery.status = "failed"
-        delivery.error = traceback.format_exc()
+        error_type = type(exc).__name__
+        delivery.error = error_type
         
         AgentMemory.objects.create(
             agent=post.agent,
             memory_type="observation",
-            content=f"Publishing to {platform} failed: {str(e)}",
+            content=f"Publishing to {platform} failed ({error_type}).",
             importance=5,
             source="system",
         )

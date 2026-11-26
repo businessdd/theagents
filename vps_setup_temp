@@ -160,7 +160,7 @@ sudo certbot certonly --webroot \
   -d 1v1code.com \
   -d www.1v1code.com \
   --agree-tos \
-  --email business.1v1code@gmail.com
+  --email developer@example.invalid
 
 
 --------

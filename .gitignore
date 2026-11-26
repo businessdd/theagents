@@ -5,8 +5,13 @@ __pycache__/
 
 # Virtualenv
 venv/
+.venv/
 .env
 .env.*
+!.env.example
+
+# JavaScript dependencies (not required by the Django application)
+node_modules/
 
 # Django
 *.sqlite3
@@ -14,7 +19,7 @@ staticfiles/
 media/
 
 # Celery
-celerybeat-schedule
+celerybeat-schedule*
 celerybeat.pid
 
 # OS / Editor

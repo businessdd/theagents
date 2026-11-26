@@ -5,6 +5,10 @@ from .base import BaseAdapter
 from requests.exceptions import Timeout
 
 
+class MoltbookAPIError(RuntimeError):
+    """A provider failure without storing response bodies or auth material."""
+
+
 def generate_title(content: str) -> str:
     lines = [l.strip() for l in content.splitlines() if l.strip()]
 
@@ -50,8 +54,8 @@ class MoltbookAdapter:
         )
 
         if response.status_code not in (200, 201):
-            raise Exception(
-                f"Moltbook error {response.status_code}: {response.text}"
+            raise MoltbookAPIError(
+                f"Moltbook request failed with HTTP {response.status_code}."
             )
 
 
@@ -64,9 +68,8 @@ class MoltbookAdapter:
         )
 
         if not external_id:
-            raise Exception(
-                f"Moltbook response missing post id. "
-                f"status={response.status_code}, body={data}"
+            raise MoltbookAPIError(
+                "Moltbook response did not include a post identifier."
             )
 
         return external_id

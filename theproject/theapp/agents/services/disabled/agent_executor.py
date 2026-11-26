@@ -35,6 +35,8 @@ def run_agent_once(agent: Agent) -> AgentPost | None:
         output, tokens_used = generate_text(   # 👈 see note below
             system_prompt=system_prompt,
             user_prompt=user_prompt,
+            agent=agent,
+            run=run,
         )
         
         tokens_used = tokens_used or 0
@@ -111,10 +113,10 @@ def run_agent_once(agent: Agent) -> AgentPost | None:
 
         return post
 
-    except Exception as e:
+    except Exception as exc:
         # 👇 MARK RUN FAILURE
         run.status = "failed"
-        run.error = str(e)
+        run.error = type(exc).__name__
         run.finished_at = timezone.now()
         run.save()
 

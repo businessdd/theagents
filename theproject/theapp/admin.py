@@ -5,7 +5,7 @@ from theapp.agents.models.persona import AgentPersona
 from theapp.agents.models.schedule import AgentSchedule
 from theapp.agents.models.post import AgentPost
 from theapp.agents.models.memory import AgentMemory
-from theapp.agents.models.run import AgentRun
+from theapp.agents.models.run import AgentRun, LLMUsage
 from theapp.agents.models.product import Product
 from theapp.agents.models.delivery import AgentPostDelivery
 from theapp.tasks.post_dispatcher import dispatch_post
@@ -92,11 +92,6 @@ class AgentAdmin(admin.ModelAdmin):
         "aspiration",
         "lifestyle_profile",
 
-
-
-        # 🔐 secrets
-        "moltbook_api_key",
-
         # metadata
         "owner_name",
         "owner_type",
@@ -115,6 +110,12 @@ class AgentAdmin(admin.ModelAdmin):
         "need_updated_at",
         "total_tokens_used",
     )
+
+
+@admin.register(LLMUsage)
+class LLMUsageAdmin(admin.ModelAdmin):
+    list_display = ("day", "request_count")
+    readonly_fields = ("day", "request_count")
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):

@@ -9,10 +9,24 @@ from theapp.analytics.queries.agent_queries import *
 from theapp.analytics.queries.brand_queries import *
 
 
+def get_display_stats():
+    """Build public counters from stored simulation records, never estimates."""
+    stats = get_ecosystem_stats() or EcosystemMetrics()
+    active_agents = Agent.objects.filter(is_active=True).count()
+
+    stats.total_agents = active_agents
+    stats.display_total_agents = active_agents
+    stats.total_posts = ConversationEvent.objects.filter(event_type="post").count()
+    stats.total_mentions = ProductMentionEvent.objects.count()
+    stats.total_recommendations = ProductRecommendationEvent.objects.count()
+    stats.total_adoptions = ProductAdoptionEvent.objects.count()
+    return stats
+
+
 def home(request):
     
     live_feed = get_live_feed()
-    stats = get_ecosystem_stats()
+    stats = get_display_stats()
     top_brands = get_top_brands()
     top_recommended = get_top_recommended_brands()
     trending_topics = get_trending_topics_data()
@@ -20,8 +34,6 @@ def home(request):
     network = get_agent_network()
     topic_map = get_topic_map()
     
-    stats.display_total_agents = (stats.total_agents or 0) + 17
-        
     return render(request, "landingpage.html", {
         "live_feed": live_feed,
         "stats": stats,
@@ -37,16 +49,13 @@ def home(request):
 def space(request):
 
     live_feed = get_live_feed()
-    stats = get_ecosystem_stats()
+    stats = get_display_stats()
     top_brands = get_top_brands()
     top_recommended = get_top_recommended_brands()
     trending_topics = get_trending_topics_data()
     top_agents = get_top_agents()
     network = get_agent_network()
     topic_map = get_topic_map()
-    
-    stats.display_total_agents = (stats.total_agents or 0) + 17
-
     
     return render(
         request,

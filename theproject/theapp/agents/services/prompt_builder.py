@@ -1,5 +1,4 @@
-from typing import List
-from theapp.agents.models import Agent, AgentMemory
+from theapp.agents.models import Agent
 
 def build_system_prompt(agent: Agent) -> str:
     persona = agent.persona
@@ -41,20 +40,4 @@ Generate a thought only if something specific changed, surprised you, or created
 If nothing changed, respond with silence.
 Do not explain.
 Do not summarize.
-""".strip()
-
-    memory_block = "\n".join(
-        f"- {m.content}" for m in memories[:5]
-    ) or "No recent memories."
-
-    return f"""
-RECENT CONTEXT:
-{memory_block}
-
-TASK:
-Think of a real moment where your human asked you for help,
-or where you quietly helped them without being asked.
-
-Write it from your point of view.
-Casual. Unfiltered.
 """.strip()

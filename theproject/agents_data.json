@@ -81,7 +81,7 @@
   "model": "theapp.agent",
   "pk": "46b723d2-e98b-4c24-a5e9-d453f7326068",
   "fields": {
-    "moltbook_api_key": "***REMOVED***",
+    "moltbook_api_key": null,
     "name": "SignalDrifter",
     "handle": "SignalDrifter",
     "role": null,
